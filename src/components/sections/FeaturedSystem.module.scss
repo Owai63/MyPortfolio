@@ -1,0 +1,426 @@
+@use '../../styles/tokens' as *;
+
+.featured {
+  padding-block: clamp(4rem, 11vh, 7.5rem);
+  border-top: 1px solid var(--line);
+}
+
+/* --- heading ---------------------------------------------------------------- */
+.head {
+  display: grid;
+  gap: 1.25rem;
+  margin-bottom: clamp(2.25rem, 6vh, 3.75rem);
+  @include up($bp-md) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: end;
+    gap: 3rem;
+  }
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  @include label(0.68rem, 0.14em);
+  color: var(--cyan);
+}
+.eyebrowDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+}
+.title {
+  @include display(110%);
+  font-size: clamp(1.6rem, 1.1rem + 2vw, 2.7rem);
+  max-width: 22ch;
+}
+.lead {
+  color: var(--text-dim);
+  font-size: 1.02rem;
+  max-width: 52ch;
+}
+
+/* --- the schematic ---------------------------------------------------------- */
+.figure {
+  position: relative;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(70% 90% at 50% 50%, rgba(63, 224, 208, 0.045), transparent 70%),
+    linear-gradient(var(--line-soft) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--bg-1);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    pointer-events: none;
+    @include brackets(14px, 1px, var(--line-strong));
+  }
+}
+.flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(96px, 0.62fr) minmax(0, 1.12fr) minmax(130px, 0.78fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0;
+}
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+/* nodes */
+.node {
+  position: relative;
+  z-index: 1;
+  padding: 1rem 1.05rem 1.05rem;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-2);
+  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.9);
+}
+.nodePrimary {
+  border-color: rgba(63, 224, 208, 0.55);
+  background: linear-gradient(180deg, rgba(63, 224, 208, 0.07), rgba(63, 224, 208, 0.015)), var(--bg-2);
+  box-shadow:
+    0 0 0 4px rgba(63, 224, 208, 0.05),
+    0 0 40px -6px rgba(63, 224, 208, 0.25),
+    0 18px 40px -26px rgba(0, 0, 0, 0.9);
+  .nodeIcon {
+    color: var(--cyan);
+    border-color: rgba(63, 224, 208, 0.5);
+  }
+}
+.nodeHead {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.nodeIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  color: var(--text-dim);
+}
+.nodeTitle {
+  font-weight: 600;
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+.nodeSub {
+  margin-top: 0.15rem;
+  font-family: var(--font-mono);
+  font-stretch: 87.5%;
+  font-size: 0.64rem;
+  color: var(--text-mute);
+}
+.nodeItems {
+  margin-top: 0.85rem;
+  display: grid;
+  gap: 0.35rem;
+  li {
+    position: relative;
+    padding-inline-start: 0.95rem;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--text-dim);
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      top: 0.6em;
+      width: 5px;
+      height: 1px;
+      background: var(--cyan-dim);
+    }
+  }
+}
+
+/* GNSS, above the tracker */
+.gnss {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding-bottom: 2.4rem;
+  color: var(--text-mute);
+  svg {
+    color: var(--amber);
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0.15rem;
+    left: 50%;
+    width: 1px;
+    height: 1.6rem;
+    background: repeating-linear-gradient(to bottom, var(--amber-dim) 0 4px, transparent 4px 7px);
+  }
+}
+.gnssLabel {
+  @include label(0.62rem, 0.14em);
+  color: var(--text-dim);
+}
+.gnssLink {
+  position: absolute;
+  bottom: 0.65rem;
+  inset-inline-start: calc(50% + 0.6rem);
+  font-size: 0.68rem;
+  color: var(--text-mute);
+  white-space: nowrap;
+}
+
+/* wires */
+.wire {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.55rem;
+  padding-inline: 0.35rem;
+}
+.wireLabel {
+  text-align: center;
+  @include label(0.6rem, 0.08em);
+  color: var(--text-dim);
+}
+.lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+.lane {
+  position: relative;
+  height: 12px;
+  overflow: visible;
+}
+.track {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 10px);
+}
+.wire-lte .track {
+  background: repeating-linear-gradient(90deg, rgba(63, 224, 208, 0.45) 0 6px, transparent 6px 10px);
+}
+.packet {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  animation: travelX 2.8s linear infinite;
+  animation-delay: var(--d, 0s);
+  opacity: 0;
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: -4px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: var(--cyan-bright);
+    box-shadow: 0 0 10px var(--cyan);
+  }
+}
+.lane-in .packet {
+  animation-direction: reverse;
+  &::after {
+    background: var(--amber);
+    box-shadow: 0 0 10px var(--amber);
+  }
+}
+.lane-both .packet + .packet {
+  animation-direction: reverse;
+}
+.laneLabel {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  inset-inline: 0;
+  text-align: center;
+  font-size: 0.66rem;
+  line-height: 1.25;
+  color: var(--text-mute);
+}
+@keyframes travelX {
+  0% {
+    transform: translateX(calc(-100% * var(--dir)));
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}
+
+.caption {
+  margin-top: 1.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--line);
+  font-size: 0.78rem;
+  color: var(--text-mute);
+}
+
+/* --- facts + link ------------------------------------------------------------ */
+.foot {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: clamp(1.75rem, 4vh, 2.5rem);
+  @include up($bp-md) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 3rem;
+  }
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  div {
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--line-strong);
+    padding-inline-end: 1rem;
+  }
+  dt {
+    @include label(0.62rem, 0.12em);
+    color: var(--text-mute);
+  }
+  dd {
+    margin-top: 0.35rem;
+    font-size: 0.92rem;
+    color: var(--text);
+  }
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--cyan-bright);
+  svg {
+    transition: transform 0.3s $ease-out;
+  }
+  @include hover {
+    svg {
+      transform: scaleX(var(--dir)) translateX(4px);
+    }
+  }
+}
+
+@include reduced-motion {
+  .packet {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* --- narrow: top to bottom ---------------------------------------------------- */
+@include down($bp-md) {
+  .flow {
+    grid-template-columns: 1fr;
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+  .wire {
+    align-items: center;
+    gap: 0.45rem;
+    padding-block: 0.7rem;
+  }
+  .lanes {
+    flex-direction: row;
+    justify-content: center;
+    gap: 3.25rem;
+    height: 70px;
+  }
+  .lane {
+    width: 12px;
+    height: 100%;
+  }
+  .track {
+    inset-inline: auto;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    height: auto;
+    background: repeating-linear-gradient(180deg, var(--line-strong) 0 6px, transparent 6px 10px);
+  }
+  .wire-lte .track {
+    background: repeating-linear-gradient(180deg, rgba(63, 224, 208, 0.45) 0 6px, transparent 6px 10px);
+  }
+  .packet {
+    animation-name: travelY;
+    &::after {
+      inset-inline-end: auto;
+      left: 50%;
+      top: auto;
+      bottom: -4px;
+      margin-top: 0;
+      margin-left: -4px;
+    }
+  }
+  .laneLabel {
+    top: 50%;
+    inset-inline: auto;
+    inset-inline-start: calc(100% + 0.6rem);
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: 8.5rem;
+    text-align: start;
+  }
+  /* two lanes side by side: label the first on its outer side, so the
+     labels flank the pair instead of landing on the neighbouring lane */
+  .lane:first-child:not(:last-child) .laneLabel {
+    inset-inline-start: auto;
+    inset-inline-end: calc(100% + 0.6rem);
+    text-align: end;
+  }
+  .gnss {
+    flex-direction: row;
+    justify-content: center;
+    padding-bottom: 1.9rem;
+    &::after {
+      height: 1.3rem;
+    }
+  }
+  .gnssLink {
+    bottom: 0.4rem;
+  }
+  .facts {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 0;
+  }
+}
+@keyframes travelY {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}

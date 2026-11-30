@@ -1,0 +1,225 @@
+@use '../../styles/tokens' as *;
+
+.top {
+  display: grid;
+  gap: 1rem;
+  @include up($bp-md) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 1.25rem;
+  }
+}
+
+/* --- education -------------------------------------------------------------- */
+.edu {
+  position: relative;
+  padding: clamp(1.4rem, 3vw, 2.25rem);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(80% 120% at 100% 0%, rgba(63, 224, 208, 0.06), transparent 60%),
+    var(--bg-1);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    pointer-events: none;
+    @include brackets(12px, 1px, var(--line-strong));
+  }
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  @include label(0.64rem, 0.14em);
+  color: var(--cyan);
+}
+.degree {
+  margin-top: 1rem;
+  @include display(108%);
+  font-size: clamp(1.4rem, 1.1rem + 1.3vw, 2.1rem);
+  max-width: 22ch;
+}
+.uni {
+  margin-top: 0.5rem;
+  color: var(--text-dim);
+}
+.gpa {
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+  max-width: 26rem;
+}
+.gpaFigure {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.gpaNum {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 600;
+  font-size: clamp(2.6rem, 2rem + 2.4vw, 3.6rem);
+  line-height: 1;
+  color: var(--text);
+}
+.gpaScale {
+  font-family: var(--font-mono);
+  font-stretch: 87.5%;
+  font-size: 0.78rem;
+  color: var(--text-mute);
+}
+/* Meter: the fill carries the value; the track is a lighter step of the same
+   hue, so the whole bar reads as one quantity. */
+.meter {
+  position: relative;
+  height: 8px;
+  margin-top: 0.9rem;
+  border-radius: 999px;
+  background: rgba(39, 179, 166, 0.2);
+  overflow: hidden;
+  span {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-radius: 999px;
+    background: var(--chart-accent);
+  }
+}
+
+/* --- recognition -------------------------------------------------------------- */
+.awards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.blockLabel {
+  @include label(0.68rem, 0.14em);
+  color: var(--text-dim);
+  margin-bottom: 0.25rem;
+}
+.medal {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem 1.3rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--bg-1);
+}
+.disc {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.gold {
+  color: #f3c76b;
+  background: radial-gradient(circle at 35% 30%, rgba(243, 199, 107, 0.28), rgba(243, 199, 107, 0.06));
+  border: 1px solid rgba(243, 199, 107, 0.45);
+}
+.silver {
+  color: #d4d9de;
+  background: radial-gradient(circle at 35% 30%, rgba(212, 217, 222, 0.24), rgba(212, 217, 222, 0.05));
+  border: 1px solid rgba(212, 217, 222, 0.35);
+}
+.rank {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+.detail {
+  color: var(--text-dim);
+  font-size: 0.92rem;
+}
+.issuer {
+  margin-top: 0.2rem;
+  @include label(0.6rem, 0.12em);
+  color: var(--text-mute);
+}
+
+/* --- credentials --------------------------------------------------------------- */
+.certs {
+  margin-top: clamp(2.5rem, 6vh, 3.75rem);
+}
+.certList {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.cert {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1.1rem;
+  padding: 1.05rem 0.25rem;
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.2s ease;
+  @include hover {
+    background: linear-gradient(90deg, rgba(63, 224, 208, 0.05), transparent 70%);
+    .verify {
+      color: var(--cyan-bright);
+    }
+    .certIcon {
+      color: var(--cyan);
+      border-color: var(--cyan-dim);
+    }
+  }
+}
+.certIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  color: var(--text-mute);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.certMain {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.certTitle {
+  font-weight: 550;
+  line-height: 1.35;
+}
+.certMeta {
+  font-size: 0.84rem;
+  color: var(--text-mute);
+}
+.certSkills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+  margin-top: 0.3rem;
+  span {
+    font-family: var(--font-mono);
+    font-stretch: 87.5%;
+    font-size: 0.64rem;
+    color: var(--text-mute);
+  }
+}
+:global(html[dir='rtl']) .certSkills span:not([data-latin]) {
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+}
+.verify {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+@include down($bp-sm) {
+  .cert {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .verify {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

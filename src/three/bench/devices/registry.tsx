@@ -7,16 +7,23 @@
 
    Each chapter now declares WHERE it happens:
 
-     mat      hardware, on the cutting mat — the camera walks up to it
-     laptop   software, so the subject is a console: the camera turns to the
-              laptop and the screen runs the thing the chapter describes
+     mat      on the cutting mat — the camera walks up to it
+     bench    somewhere else on the benchtop, placed in bench coordinates:
+              the records station at the right-hand end, the camera rig
+              beside the laptop it feeds
      room     too big for a bench. The camera turns away from the bench
               entirely and out into the room behind it
 
    and optionally a `screen` program, which is what the laptop or the right
-   monitor is running while that chapter is on screen. Hardware chapters use
-   it too — the tracker's own track is drawn on the monitor behind it while
-   the unit sits on the mat.
+   monitor is running while that chapter is on screen. The scene and the
+   screen are one story: the tracker's own track on the monitor behind it,
+   the fleet rollout behind the provisioning fixture, the record the scanner
+   just read, the scores of the clips the camera is feeding the laptop.
+
+   The three software chapters (03–05) used to share one prop — a generic
+   board beside the laptop — which said nothing about any of them. Each now
+   stages the system its case study describes, built from generic hardware
+   and labelled on the page as an illustrative scene (ILLUSTRATIVE_SCENES).
 
    `wave` selects the oscilloscope trace, so the instrument is always showing
    the signal the chapter is about.
@@ -27,14 +34,18 @@ import type { ProgramId } from '../screens/programs';
 import { TrackerDevice } from './TrackerDevice';
 import { RangeFloorRig } from '../range/RangeFloorRig';
 import { Wheelchair } from './Wheelchair';
-import { DevRig, type RigVariant } from './DevRig';
+import { FleetFixture } from './FleetFixture';
+import { RecordsStation } from './RecordsStation';
+import { CctvAnalytics } from './CctvAnalytics';
 
 export type Waveform = 'serial' | 'pwm' | 'burst' | 'ramp' | 'noise' | 'pulse';
 
-export type StageKind = 'mat' | 'laptop' | 'room';
+export type StageKind = 'mat' | 'bench' | 'room';
 
 export interface StagePose {
-  /** metres, relative to the origin for this stage kind. */
+  /** metres, relative to the origin for this stage kind. On `inspect`, an
+   *  offset inside the turntable, in the device's own units, so an object
+   *  whose origin is not its middle still turns about its middle. */
   position: [number, number, number];
   rotation: [number, number, number];
   scale: number;
@@ -57,11 +68,10 @@ export interface DeviceEntry {
    *  view; the range needs a flatter, more side-on one, because what it has
    *  to show is a length of track and a thing travelling along it. */
   roomDir?: [number, number, number];
-  /** Camera standoff for `mat` and `room` chapters, metres. Set per device by
-   *  eye rather than derived from a bounding box: what should fill the frame
-   *  is the part worth looking at, and for the transit case that is the open
-   *  interior, not the outside of the shell. Unused for `laptop`, whose
-   *  framing comes from where the panel physically is (see layout.ts). */
+  /** Camera standoff, metres. Set per device by eye rather than derived from
+   *  a bounding box: what should fill the frame is the part worth looking at,
+   *  and for the transit case that is the open interior, not the outside of
+   *  the shell. Authored shots in cameraPath.ts take precedence. */
   distance: number;
   /** height above the stage floor the camera aims at. */
   lookHeight: number;
@@ -73,64 +83,6 @@ export interface DeviceEntry {
   screen?: { target: 'laptop' | 'monitor'; program: ProgramId };
   wave: Waveform;
   accent: string;
-}
-
-/* The chapters whose hardware was a development setup rather than a product.
-   See the note at the top of DevRig.tsx on why these stay generic. */
-const RIGS: Record<string, RigVariant> = {
-  'device-management': {
-    id: 'rig-otap',
-    seed: 4401,
-    w: 0.085,
-    d: 0.062,
-    mask: '#123c5e',
-    led: '#3fe0d0',
-    radio: true,
-    module: 'radio',
-  },
-  'lifecycle-database': {
-    id: 'rig-lifecycle',
-    seed: 5522,
-    w: 0.078,
-    d: 0.058,
-    mask: '#1c1f4a',
-    led: '#8f7bf0',
-    radio: false,
-    module: 'display',
-  },
-  'violence-detection': {
-    id: 'rig-vision',
-    seed: 6633,
-    w: 0.092,
-    d: 0.066,
-    mask: '#3a1330',
-    led: '#f6a250',
-    radio: false,
-    module: 'sensor',
-  },
-};
-
-/** A software chapter: the console on the laptop is the subject, with the
- *  bench rig it talks to sitting alongside in the foreground. */
-function softwareEntry(
-  slug: ProjectSlug,
-  accent: string,
-  wave: Waveform,
-  program: ProgramId,
-): DeviceEntry {
-  const variant = RIGS[slug];
-  return {
-    slug,
-    render: (props) => <DevRig variant={variant} {...props} />,
-    stageKind: 'laptop',
-    stage: { position: [0, 0, 0], rotation: [0, -0.62, 0], scale: 1 },
-    inspect: { position: [0, 0, 0], rotation: [0, -0.5, 0], scale: 3.1 },
-    distance: 0.40,
-    lookHeight: 0.02,
-    screen: { target: 'laptop', program },
-    wave,
-    accent,
-  };
 }
 
 export const DEVICES: DeviceEntry[] = [
@@ -180,9 +132,52 @@ export const DEVICES: DeviceEntry[] = [
     wave: 'pwm',
     accent: '#f6a250',
   },
-  softwareEntry('device-management', '#3fe0d0', 'burst', 'ota'),
-  softwareEntry('lifecycle-database', '#8f7bf0', 'ramp', 'lifecycle'),
-  softwareEntry('violence-detection', '#f6a250', 'noise', 'vision'),
+  {
+    slug: 'device-management',
+    /* A provisioning fixture on the mat: a tray of trackers and target nodes
+       taking a staged OTA rollout from a gateway, one unit failing its
+       integrity check and rolling back, a phone configuring a node over BLE.
+       The monitor behind it shows the same rollout from the dashboard. */
+    render: (props) => <FleetFixture {...props} />,
+    stageKind: 'mat',
+    stage: { position: [0.03, 0, -0.03], rotation: [0, 0.1, 0], scale: 1 },
+    inspect: { position: [0.065, -0.03, -0.01], rotation: [0.1, -0.35, 0], scale: 0.62 },
+    distance: 0.8,
+    lookHeight: 0.03,
+    screen: { target: 'monitor', program: 'ota' },
+    wave: 'burst',
+    accent: '#3fe0d0',
+  },
+  {
+    slug: 'lifecycle-database',
+    /* A records station at the right-hand end of the bench: a unit and its
+       SIM card, a scanner reading the unit's label, the server the records
+       live on — and the record itself on the station's own display, which
+       the station draws off its own clock (no bench screen program). */
+    render: (props) => <RecordsStation {...props} />,
+    stageKind: 'bench',
+    stage: { position: [0.98, 0, 0.14], rotation: [0, 0.5, 0], scale: 1 },
+    inspect: { position: [0.025, -0.055, 0.015], rotation: [0.08, -0.4, 0], scale: 0.8 },
+    distance: 0.7,
+    lookHeight: 0.06,
+    wave: 'ramp',
+    accent: '#8f7bf0',
+  },
+  {
+    slug: 'violence-detection',
+    /* A CCTV camera on a test stand beside the laptop, its frames riding a
+       rolling sixteen-frame buffer into the machine that scores them. The
+       laptop is the RTX 4050 the case study measured on. */
+    render: (props) => <CctvAnalytics {...props} />,
+    stageKind: 'bench',
+    stage: { position: [0.66, 0, 0.0], rotation: [0, 0, 0], scale: 1 },
+    inspect: { position: [0.08, -0.17, -0.03], rotation: [0, -0.9, 0], scale: 0.75 },
+    distance: 0.9,
+    lookHeight: 0.18,
+    screen: { target: 'laptop', program: 'vision' },
+    wave: 'noise',
+    accent: '#f6a250',
+  },
   {
     slug: 'wheelchair',
     render: (props) => <Wheelchair {...props} />,
@@ -191,9 +186,8 @@ export const DEVICES: DeviceEntry[] = [
        +z, so this also decides which way it sets off — three-quarters on and
        coming gently toward the viewer, rather than reversing into the wall. */
     stage: { position: [0, 0, 0], rotation: [0, 2.52, 0], scale: 1 },
-    // a 1.1m chair, so the inspection frame scales it DOWN — the only device
-    // here that does
-    inspect: { position: [0, -0.3, 0], rotation: [0, -0.5, 0], scale: 0.42 },
+    // a 1.1m chair, so the inspection frame scales it DOWN
+    inspect: { position: [0, 0, 0], rotation: [0, -0.5, 0], scale: 0.42 },
     distance: 3.7,
     lookHeight: 0.55,
     wave: 'pulse',

@@ -64,6 +64,23 @@ from the source portfolio. They are **self-reported**; nothing here verifies
 them. Certification "Verify credential" links point to the original Coursera
 accomplishment URLs and should be confirmed live.
 
+## 6b. v7 redesign — editorial decisions to review
+
+No new facts were introduced in v7. These are presentation decisions over the
+existing record; each is listed so the owner can veto it.
+
+| # | Change | Basis | Status |
+|---|--------|-------|--------|
+| 6b.1 | **Applied ML & Computer Vision** added as a sixth capability group | Every item restates a technology listed on the violence-detection or wheelchair case study (PyTorch, R(2+1)D-18, OpenCV, TorchScript/ONNX, scikit-learn SVM/LDA, EEG processing, Grad-CAM). | 🟠 confirm you want ML surfaced next to the embedded identity |
+| 6b.2 | **"Proven in" links** on every capability group (`capabilities[].slugs`) | Each link points to a case study whose own record names that skill. Infrastructure links MYMO2 for its AWS-backed fleet dashboard. | 🟢 |
+| 6b.3 | **Experience is reverse-chronological**, roles grouped by employer | Dates as recorded. As a result *Northern Mountains (Aug–Nov 2024)* now sits before *Freelance (2022–2024)*; it was previously listed last. Its end date is still open (3.2). | 🟠 confirm the order is acceptable |
+| 6b.4 | **Career-span chart** | Drawn only from the recorded periods, at month resolution. "Present" roles run to the current month. | 🟢 |
+| 6b.5 | **MYMO2 schematic** replaces the featured concept image | Boxes and links restate the MYMO2 record: EC200U/QuecOpen tracker, GPS, LTE, HTTP FOTA with rollback, cross-platform BLE configurator (provisioning, tuning, status), AWS EC2/S3 dashboard, telemetry ingestion, GCP secondary pipelines. Grouping those services under "Backend" is editorial; the figure is captioned as a simplified schematic, not captured traffic. | 🟢 |
+| 6b.6 | **Short project names** (`projects[].short`) | Each restates the full name in a few words, used where space is tight. | 🟢 |
+| 6b.7 | **Hero datasheet** uses the existing impact rows; `heroProof` was retired | No change in substance. | 🟢 |
+| 6b.8 | **Device windows label the live models "Live 3D · reconstruction"**; without the live scene they show the project's illustration labelled "Conceptual visualization" | Consistent with §7 below. | 🟢 |
+| 6b.9 | **Chapters 03–05 stage illustrative scenes**, labelled "Live 3D · illustrative scene" on the window and the case-study stage | 03: a fleet tray taking a staged OTA rollout over a gateway with one integrity-check failure and rollback, plus a phone running a BLE configurator — restates FOTA/OTA with integrity checking and rollback, HTTP + XBee/LoRa transport, PC/mobile BLE configurators with custom GATT, across tracker and target-control products. 04: scanner, unit + SIM carrier, server and a record view whose fields are exactly those the record names (SIM/IMEI, customer assignment, installation status, configuration state, service history); every value shown is invented and identifiers are masked. 05: CCTV camera → rolling 16-frame 112² buffer → RTX 4050 laptop showing R(2+1)D-18, 12.7 ms mean clip latency and the 0.285 threshold, with raw vs smoothed score and hysteresis alert state; the feed shows only neutral shapes, no person boxes or identities. Unit counts, version numbers, serials, dates and customer codes on these screens are illustrative. | 🟠 confirm the masked sample records (serial MM-01-0000189 is the real label's serial; the rest are invented) |
+
 ## 7. Conceptual imagery labelling
 
 Every project visual in the rebuild is **code-rendered (SVG/Canvas/WebGL)** and

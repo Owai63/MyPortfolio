@@ -49,7 +49,8 @@ import { SHELL, CEILING_FIXTURES } from './layout';
 import { isRoomChapter } from './devices/registry';
 import { disposeMaterials } from './materials';
 import { disposeTextures } from './textures';
-import type { DeviceProfile } from '../../lib/quality';
+import { Dust } from './props/Dust';
+import type { DeviceProfile, PostLevel } from '../../lib/quality';
 
 export type StageMode = 'bench' | 'inspect' | 'range';
 
@@ -72,7 +73,15 @@ const focusPoint = new THREE.Vector3(0, 0, 0);
  *  Shared by the initial state and by PerformanceMonitor's own starting factor,
  *  which are two different things that have to agree or the first frame undoes
  *  the second. */
-const START_FACTOR = 0.55;
+const START_FACTOR = 0.7;
+
+/** How long the opening move takes once the loader lifts, seconds. */
+const INTRO_SECONDS = 2.8;
+
+const ease5 = (t: number) => {
+  const x = THREE.MathUtils.clamp(t, 0, 1);
+  return x * x * x * (x * (x * 6 - 15) + 10);
+};
 
 function CameraRig({ mode }: { mode: StageMode }) {
   const pose = useMemo(makePose, []);
@@ -82,6 +91,9 @@ function CameraRig({ mode }: { mode: StageMode }) {
   const bias = useRef(0);
   const biasY = useRef(0);
   const roll = useRef(0);
+  const intro = useRef(sceneState.introGo ? 1 : 0);
+  const yaw = useRef(0);
+  const pitch = useRef(0);
 
   useFrame(({ camera, size, clock }, delta) => {
     const d = Math.min(delta, 1 / 30);
@@ -93,7 +105,25 @@ function CameraRig({ mode }: { mode: StageMode }) {
       sampleShot(sceneState.rangeShot, sceneState.runnerAt, pose.pos, pose.look);
       pose.fov = 34;
     } else {
-      sampleStation(sceneState.station, pose);
+      sampleStation(sceneState.station, pose, size.width < size.height * 0.85);
+
+      /* --- opening move. The page opens on an establishing shot — stood back
+         by the doorway, up near the ceiling, on a wider lens — and cranes down
+         into the authored hero frame as the loader lifts. It is expressed as
+         an offset on the hero pose rather than as a station of its own, so the
+         scroll choreography never has to know it exists, and it is weighted
+         out as soon as the reader starts scrolling: someone who scrolls
+         straight away is not made to wait for a camera move to finish. */
+      if (!sceneState.introGo) intro.current = 0;
+      else if (intro.current < 1) intro.current = Math.min(1, intro.current + d / INTRO_SECONDS);
+      const away =
+        (1 - ease5(intro.current)) * (1 - ease5(sceneState.station / 0.6));
+      if (away > 0.001) {
+        forward.copy(pose.pos).sub(pose.look);
+        pose.pos.addScaledVector(forward, 0.36 * away);
+        pose.pos.y += 0.6 * away;
+        pose.fov += 7 * away;
+      }
     }
 
     /* --- lens. A narrow viewport opens the lens rather than walking the
@@ -105,6 +135,27 @@ function CameraRig({ mode }: { mode: StageMode }) {
     if (framing.pull > 1) {
       forward.copy(pose.pos).sub(pose.look).multiplyScalar(framing.pull);
       pose.pos.copy(pose.look).add(forward);
+    }
+
+    /* --- drag to look around. The reader can take hold of the scene through
+       a chapter's window and swing the camera round whatever it is looking
+       at. Done here, before the frame shift, so the swing is about the
+       SUBJECT: the shift below then slides the already-rotated view into its
+       column, and the object stays where the layout put it instead of
+       orbiting off toward the copy. Tight while a finger is down, loose on
+       the way home, so letting go reads as the camera settling back. */
+    if (mode === 'bench') {
+      const follow = sceneState.dragging ? 16 : 3.4;
+      yaw.current = THREE.MathUtils.damp(yaw.current, sceneState.orbitYaw, follow, d);
+      pitch.current = THREE.MathUtils.damp(pitch.current, sceneState.orbitPitch, follow, d);
+      if (Math.abs(yaw.current) > 0.0005 || Math.abs(pitch.current) > 0.0005) {
+        forward.copy(pose.pos).sub(pose.look);
+        forward.applyAxisAngle(UP, yaw.current);
+        right.crossVectors(UP, forward).normalize();
+        // negative: a positive turn about this axis lowers the camera
+        forward.applyAxisAngle(right, -pitch.current);
+        pose.pos.copy(pose.look).add(forward);
+      }
     }
 
     /* --- lateral frame shift. Translating BOTH the camera and its look-at
@@ -119,15 +170,18 @@ function CameraRig({ mode }: { mode: StageMode }) {
        is full-bleed but its captions sit in the lower left, so its subject is
        nudged off that corner by less — several of those shots look straight
        down a lane and want to stay centred. */
+    // the title block mirrors in Arabic, so the solo stages' bias does too
+    // (the bench's own frameBias already carries the direction)
+    const rtl = document.documentElement.dir === 'rtl' ? -1 : 1;
     const wantBias =
       window.innerWidth < 900
         ? mode === 'bench'
           ? sceneState.frameBias
           : 0
         : mode === 'inspect'
-          ? 0.5
+          ? 0.5 * rtl
           : mode === 'range'
-            ? 0.26
+            ? 0.26 * rtl
             : sceneState.frameBias;
     bias.current = THREE.MathUtils.damp(bias.current, wantBias, 2.2, d);
     biasY.current = THREE.MathUtils.damp(
@@ -192,7 +246,7 @@ function CameraRig({ mode }: { mode: StageMode }) {
     /* --- motion. A tracking shot has to sit tighter on its mark than a room
        walk does, or the carriage slides around inside the frame every time the
        reader changes scroll speed. */
-    const omega = mode === 'range' ? 11 : mode === 'inspect' ? 9 : 6.4;
+    const omega = mode === 'range' ? 16 : mode === 'inspect' ? 14 : 10;
 
     if (sceneState.snap) {
       posSpring.snap(pose.pos);
@@ -247,9 +301,66 @@ function SnapReset() {
   return null;
 }
 
+/** Tells the page the room is actually on screen. The loader waits for this,
+ *  so the curtain lifts on the scene instead of on the frame before it. Three
+ *  frames rather than one: the first is where the bulk of the shaders compile,
+ *  and it is the frame AFTER that which is cheap enough to animate over. */
+function ReadySignal() {
+  const frames = useRef(0);
+  useFrame(() => {
+    if (sceneState.ready) return;
+    if (++frames.current >= 3) {
+      sceneState.ready = true;
+      window.dispatchEvent(new Event('bench:ready'));
+    }
+  });
+  return null;
+}
+
+/**
+ * Keeps the depth-of-field pass focused on whatever the rig is looking at.
+ *
+ * This used to be a one-off `effect.target = focusPoint` in an effect on the
+ * canvas component. It never ran: the canvas mounts its children through its
+ * own reconciler, a tick after the parent's effects, so the ref was still
+ * empty and the assignment was skipped for the life of the page. With no
+ * target the pass sat at its fixed 2.6m focus distance — fine for the wide
+ * room shots, and exactly wrong for every close chapter, where the tracker on
+ * the mat and the laptop screen the chapter is ABOUT were the most out-of-focus
+ * things in the frame.
+ *
+ * Doing it per frame costs a comparison, cannot be missed, and also lets the
+ * focus RANGE follow the subject: a camera 450mm from a circuit board has a
+ * much shallower field than one looking down a seven-metre room, and holding
+ * one range for both leaves either the close shots flat or the wide ones
+ * smeared.
+ */
+function FocusPull({ dof }: { dof: React.RefObject<DepthOfFieldEffect> }) {
+  const range = useRef(2.2);
+  useFrame(({ camera }, delta) => {
+    const effect = dof.current;
+    if (!effect) return;
+    if (effect.target !== focusPoint) effect.target = focusPoint;
+    const distance = camera.position.distanceTo(focusPoint);
+    const want = THREE.MathUtils.clamp(distance * 1.7, 0.7, 2.8);
+    range.current = sceneState.snap
+      ? want
+      : THREE.MathUtils.damp(range.current, want, 3, Math.min(delta, 1 / 30));
+    effect.cocMaterial.focusRange = range.current;
+  });
+  return null;
+}
+
 /* --- lighting ------------------------------------------------------------ */
 
-function BenchLighting({ quality, mode }: { quality: 'high' | 'medium' | 'low'; mode: StageMode }) {
+interface RigQuality {
+  /** whether this rig's key light casts a shadow right now. */
+  shadows: boolean;
+  /** full-resolution environment bake. */
+  hi: boolean;
+}
+
+function BenchLighting({ shadows, hi, mode }: RigQuality & { mode: StageMode }) {
   const key = useRef<THREE.SpotLight>(null);
 
   useFrame((_, delta) => {
@@ -279,7 +390,7 @@ function BenchLighting({ quality, mode }: { quality: 'high' | 'medium' | 'low'; 
      What the case study wants is a studio three-point: a soft key off to one
      side, a cool fill opposite it, and a rim from behind so a black enclosure
      still holds an edge against the background. */
-  if (mode === 'range') return <RangeLighting quality={quality} />;
+  if (mode === 'range') return <RangeLighting shadows={shadows} hi={hi} />;
 
   if (mode === 'inspect') {
     return (
@@ -299,8 +410,8 @@ function BenchLighting({ quality, mode }: { quality: 'high' | 'medium' | 'low'; 
           decay={2}
           intensity={30}
           color="#e6f2ff"
-          castShadow={quality === 'high'}
-          shadow-mapSize={[2048, 2048]}
+          castShadow={shadows}
+          shadow-mapSize={[1024, 1024]}
           shadow-bias={-0.0004}
           shadow-normalBias={0.008}
           shadow-camera-near={0.1}
@@ -309,7 +420,7 @@ function BenchLighting({ quality, mode }: { quality: 'high' | 'medium' | 'low'; 
         <pointLight position={[-0.95, 0.4, 0.65]} intensity={4.2} distance={4} decay={2} color="#7fb8ff" />
         {/* rim from behind, so a black enclosure still holds an edge */}
         <pointLight position={[-0.35, 0.55, -1.15]} intensity={4.4} distance={4} decay={2} color="#9fe6ff" />
-        <Environment resolution={quality === 'high' ? 256 : 64} frames={1}>
+        <Environment resolution={hi ? 128 : 64} frames={1}>
           <Lightformer form="rect" intensity={1.8} position={[0, 2, 0.6]} scale={[2.4, 1.2, 1]} color="#e8f4ff" />
           <Lightformer
             form="rect"
@@ -356,7 +467,7 @@ function BenchLighting({ quality, mode }: { quality: 'high' | 'medium' | 'low'; 
         decay={2}
         intensity={20}
         color="#dceeff"
-        castShadow={quality === 'high'}
+        castShadow={shadows}
         /* 1024, not 2048. This is the ONLY shadow-casting light in the room
            now, and it covers 3.2m of bench: a 1024 map over that is ~3mm per
            texel, which is finer than anything a soft-edged batten 950mm up
@@ -406,7 +517,7 @@ function BenchLighting({ quality, mode }: { quality: 'high' | 'medium' | 'low'; 
 
       {/* Baked once — this is what the metals, the glass and the solder mask
           reflect. Never re-rendered, so it costs nothing per frame. */}
-      <Environment resolution={quality === 'high' ? 256 : 64} frames={1}>
+      <Environment resolution={hi ? 128 : 64} frames={1}>
         <Lightformer form="rect" intensity={2.8} position={[0, 2.2, 0.4]} scale={[3, 1.2, 1]} color="#e8f4ff" />
         <Lightformer form="rect" intensity={1.6} position={[0, 2.4, 2.4]} scale={[4, 1.4, 1]} color="#dceaff" />
         <Lightformer
@@ -434,7 +545,7 @@ function BenchLighting({ quality, mode }: { quality: 'high' | 'medium' | 'low'; 
  *  fixtures doing almost all of the work, plus one shadow-casting key that
  *  travels with the carriage — which is the only light that has to be
  *  expensive, because it is the only one anybody looks along. */
-function RangeLighting({ quality }: { quality: 'high' | 'medium' | 'low' }) {
+function RangeLighting({ shadows, hi }: RigQuality) {
   const key = useRef<THREE.SpotLight>(null);
   const target = useMemo(() => new THREE.Object3D(), []);
 
@@ -483,15 +594,15 @@ function RangeLighting({ quality }: { quality: 'high' | 'medium' | 'low' }) {
         decay={2}
         intensity={62}
         color="#e6f2ff"
-        castShadow={quality === 'high'}
-        shadow-mapSize={quality === 'high' ? [2048, 2048] : [1024, 1024]}
+        castShadow={shadows}
+        shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.01}
         shadow-camera-near={0.4}
         shadow-camera-far={7}
       />
 
-      <Environment resolution={quality === 'high' ? 256 : 64} frames={1}>
+      <Environment resolution={hi ? 128 : 64} frames={1}>
         <Lightformer form="rect" intensity={1.4} position={[0, 3, 0]} scale={[8, 1.2, 1]} rotation={[Math.PI / 2, 0, 0]} color="#dceaff" />
         <Lightformer form="rect" intensity={0.7} position={[-6, 1.2, 2]} scale={[2, 2, 1]} color="#9fd8ff" />
       </Environment>
@@ -511,8 +622,46 @@ export function BenchCanvas({
   slug?: string;
 }) {
   const [visible, setVisible] = useState(true);
-  const q = profile.tier;
-  const detail = q === 'high' ? 'high' : 'low';
+  const detail = profile.detail;
+
+  /* What is left to give up if resolution alone is not enough.
+
+     The performance monitor's first answer to a slow machine is to render
+     fewer pixels, and for most machines that is the whole answer. But a
+     profile is a guess made before any frame was drawn, and some devices will
+     be wrong about themselves: at the resolution floor and still missing the
+     frame budget. For those there is a short ladder, most expensive pass
+     first — the depth-of-field chain, then the shadow pass. Each rung is a
+     one-off shader rebuild, which is why it is only climbed after the
+     resolution has bottomed out twice running and never on a single bad
+     window. */
+  const ladder = useMemo(() => {
+    const steps: ('dof' | 'shadows')[] = [];
+    if (profile.post === 'full') steps.push('dof');
+    if (profile.shadows) steps.push('shadows');
+    return steps;
+  }, [profile.post, profile.shadows]);
+  const [rung, setRung] = useState(0);
+  const floorHits = useRef(0);
+  const shed = ladder.slice(0, rung);
+  const postLevel = profile.post === 'full' && shed.includes('dof') ? 'lite' : profile.post;
+  const shadowsOn = profile.shadows && !shed.includes('shadows');
+
+  const onDecline = useCallback(
+    ({ factor }: PerformanceMonitorApi) => {
+      if (factor > 0) {
+        floorHits.current = 0;
+        return;
+      }
+      if (++floorHits.current < 2) return;
+      floorHits.current = 0;
+      setRung((r) => Math.min(ladder.length, r + 1));
+    },
+    [ladder.length],
+  );
+  const onIncline = useCallback(() => {
+    floorHits.current = 0;
+  }, []);
 
   /* Live resolution, seeded below the profile's ceiling and then moved by the
      performance monitor. Held in state rather than a ref because the canvas
@@ -534,9 +683,9 @@ export function BenchCanvas({
   const onPerformance = useCallback(
     ({ factor }: PerformanceMonitorApi) => {
       const [min, max] = profile.dpr;
-      // never below 1 physical pixel per CSS pixel: past that the page's own
-      // text is what starts to look wrong, not the scene
-      setDpr(Math.max(min, Math.round((min + (max - min) * factor) * 20) / 20));
+      // quantised to 0.05 so a drifting factor does not resize the framebuffer
+      // on every evaluation
+      setDpr(Math.min(max, Math.max(min, Math.round((min + (max - min) * factor) * 20) / 20)));
     },
     [profile.dpr],
   );
@@ -544,21 +693,9 @@ export function BenchCanvas({
   const caOffset = useMemo(() => new THREE.Vector2(0.0004, 0.00036), []);
   const dof = useRef<DepthOfFieldEffect>(null);
 
-  /* Hand the pass the rig's aim point to focus on. Assigned rather than passed
-     as a prop: `target` is a plain field the effect reads during its own
-     update, so pointing it at the shared vector makes the focal plane follow
-     the subject for free. Passing it as a prop would copy the value once at
-     mount and then never again. */
-  useEffect(() => {
-    const effect = dof.current;
-    if (!effect) return;
-    effect.target = focusPoint;
-    return () => {
-      effect.target = null;
-    };
-  }, [profile.postprocessing, mode]);
-
-  const post = usePostChain(profile.postprocessing, caOffset, dof);
+  /* The pass is pointed at the rig's aim point by <FocusPull>, inside the
+     canvas, every frame — see the note there on why not from an effect here. */
+  const post = usePostChain(postLevel, profile.msaa, caOffset, dof);
 
   // free the shared canvas textures and materials when the scene leaves
   useEffect(
@@ -616,11 +753,16 @@ export function BenchCanvas({
         /* PCF, not 'soft'. PCFSoftShadowMap does a variable-radius lookup that
            costs several times a plain PCF tap, and at this map size against a
            penumbra-1 spot the two are indistinguishable. */
-        shadows={q === 'high'}
+        shadows={profile.shadows ? (profile.mobile ? 'percentage' : 'soft') : false}
         gl={{
           /* Under an EffectComposer the scene is rendered into render targets
              and the context's own MSAA never runs, so asking for it only costs
-             a wider default framebuffer. The composer does the sampling. */
+             a wider default framebuffer. The composer does the sampling (see
+             `multisampling` on the chain below); without a composer the
+             context does. Either way edges are antialiased on every tier —
+             they used not to be on any tier without the post chain, which is
+             most laptops and every phone, and a room made of long straight
+             bench edges is the worst possible subject to leave aliased. */
           antialias: profile.antialias && !profile.postprocessing,
           alpha: false,
           powerPreference: 'high-performance',
@@ -636,8 +778,9 @@ export function BenchCanvas({
           gl.toneMappingExposure = 1.22;
         }}
       >
-        <BenchLighting quality={q} mode={mode} />
+        <BenchLighting shadows={shadowsOn} hi={detail === 'high'} mode={mode} />
         <Workbench mode={mode} slug={slug} detail={detail} />
+        {mode === 'bench' && <Dust count={profile.mobile ? 140 : 260} />}
 
         {/* The range set stands on a real floor with a real key over it, and
             the bench now has a lit room floor under it, so the cheap
@@ -650,12 +793,14 @@ export function BenchCanvas({
             scale={2.4}
             blur={2.4}
             far={0.6}
-            resolution={q === 'high' ? 512 : 256}
+            resolution={256}
             color="#000000"
           />
         )}
 
         <CameraRig mode={mode} />
+        {postLevel === 'full' && <FocusPull dof={dof} />}
+        <ReadySignal />
         <SnapReset />
 
         {/* Resolution that follows the machine rather than a guess about it.
@@ -687,6 +832,8 @@ export function BenchCanvas({
           factor={START_FACTOR}
           step={0.15}
           onChange={onPerformance}
+          onDecline={onDecline}
+          onIncline={onIncline}
         />
 
         {post}
@@ -704,14 +851,36 @@ export function BenchCanvas({
  * chain — including the depth-of-field pass's render targets.
  */
 function usePostChain(
-  enabled: boolean,
+  level: PostLevel,
+  msaa: number,
   caOffset: THREE.Vector2,
   dof: React.RefObject<DepthOfFieldEffect>,
 ) {
   return useMemo(() => {
-    if (!enabled) return null;
+    if (level === 'none') return null;
+
+    /* The light chain: bloom, tone mapping, vignette. This is what a strong
+       phone runs, and what a desktop falls back to if depth of field turns
+       out to be more than it can hold. Bloom is the one that matters — it is
+       the difference between an LED that is a bright dot and an LED that is
+       lit — and it is computed on a mip chain, so most of its work happens at
+       a fraction of the frame. */
+    if (level === 'lite') {
+      return (
+        <EffectComposer multisampling={msaa}>
+          <Bloom mipmapBlur intensity={0.5} luminanceThreshold={1.12} luminanceSmoothing={0.2} />
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+          <Vignette eskil={false} offset={0.3} darkness={0.5} />
+        </EffectComposer>
+      );
+    }
+
     return (
-      <EffectComposer multisampling={2}>
+      /* Multisampled. The composer renders the scene into its own target, so
+         the context's antialiasing never touches it, and with this at zero
+         every bench edge and monitor bezel was stair-stepped on exactly the
+         machines running the most expensive version of the scene. */
+      <EffectComposer multisampling={msaa}>
         {/* No ambient-occlusion pass, deliberately.
 
             SSAO was here and it looked good, but it needs a NORMAL PASS: a
@@ -754,5 +923,5 @@ function usePostChain(
         <Vignette eskil={false} offset={0.3} darkness={0.52} />
       </EffectComposer>
     );
-  }, [enabled, caOffset, dof]);
+  }, [level, msaa, caOffset, dof]);
 }

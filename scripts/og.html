@@ -6,6 +6,8 @@
 
   The card leads with the professional identity rather than the artwork, so a
   link shared on LinkedIn or WhatsApp is understandable without opening it.
+  It uses the site's own type and palette: Archivo (expanded) for the name,
+  Martian Mono for readouts, silkscreen cream on anodised black, cyan signal.
 -->
 <html lang="en">
   <head>
@@ -13,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Martian+Mono:wdth,wght@75..100,400..600&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -26,96 +28,145 @@
         width: 1200px;
         height: 630px;
         overflow: hidden;
-        background: #05070a;
-        color: #eef3f6;
-        font-family: 'Inter', system-ui, sans-serif;
+        background: #07090b;
+        color: #ede9e0;
+        font-family: 'Archivo', system-ui, sans-serif;
       }
       .card {
         position: relative;
         width: 1200px;
         height: 630px;
-        padding: 72px 80px;
+        padding: 64px 72px 56px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         isolation: isolate;
       }
-      /* The monolith stays, but pushed back so it reads as texture. */
+      /* the bench itself, pushed back to the right so it reads as place */
       .art {
         position: absolute;
         inset: 0;
         z-index: -2;
-        background: url('../public/assets/generated/hero/monolith-fallback.webp') center right /
-          cover no-repeat;
-        opacity: 0.5;
+        background: url('../public/assets/generated/hero/bench-fallback.webp') 70% 55% / cover no-repeat;
+        opacity: 0.62;
       }
       .veil {
         position: absolute;
         inset: 0;
         z-index: -1;
         background:
-          linear-gradient(100deg, #05070a 32%, rgba(5, 7, 10, 0.86) 58%, rgba(5, 7, 10, 0.5) 100%),
-          radial-gradient(70% 90% at 0% 100%, rgba(63, 224, 208, 0.13), transparent 70%);
+          linear-gradient(98deg, #07090b 30%, rgba(7, 9, 11, 0.84) 55%, rgba(7, 9, 11, 0.25) 100%),
+          linear-gradient(to top, rgba(7, 9, 11, 0.9), transparent 40%);
+      }
+      /* viewfinder corners */
+      .card::after {
+        content: '';
+        position: absolute;
+        inset: 22px;
+        pointer-events: none;
+        background:
+          linear-gradient(#3fe0d0, #3fe0d0) left top / 22px 1.5px no-repeat,
+          linear-gradient(#3fe0d0, #3fe0d0) left top / 1.5px 22px no-repeat,
+          linear-gradient(#3fe0d0, #3fe0d0) right top / 22px 1.5px no-repeat,
+          linear-gradient(#3fe0d0, #3fe0d0) right top / 1.5px 22px no-repeat,
+          linear-gradient(#3fe0d0, #3fe0d0) left bottom / 22px 1.5px no-repeat,
+          linear-gradient(#3fe0d0, #3fe0d0) left bottom / 1.5px 22px no-repeat,
+          linear-gradient(#3fe0d0, #3fe0d0) right bottom / 22px 1.5px no-repeat,
+          linear-gradient(#3fe0d0, #3fe0d0) right bottom / 1.5px 22px no-repeat;
+        opacity: 0.55;
       }
 
       .top {
         display: flex;
         align-items: center;
-        gap: 14px;
-        font-family: 'Space Grotesk', sans-serif;
-        font-weight: 600;
-        font-size: 22px;
-        letter-spacing: 0.02em;
+        gap: 16px;
       }
       .mark {
-        width: 14px;
-        height: 14px;
-        border-radius: 3px;
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        border: 1px solid rgba(237, 233, 224, 0.22);
+        background: linear-gradient(160deg, #171b20, #0b0d10);
+        color: #3fe0d0;
+      }
+      .brand {
+        font-stretch: 120%;
+        font-weight: 700;
+        font-size: 22px;
+        letter-spacing: 0.04em;
+      }
+      .status {
+        margin-inline-start: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 16px 9px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(237, 233, 224, 0.14);
+        background: rgba(7, 9, 11, 0.6);
+        font-size: 17px;
+        color: #bcb7ac;
+      }
+      .led {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
         background: #3fe0d0;
-        box-shadow: 0 0 18px rgba(63, 224, 208, 0.5);
+        box-shadow: 0 0 0 4px rgba(63, 224, 208, 0.16), 0 0 12px rgba(63, 224, 208, 0.7);
       }
 
       .name {
-        font-family: 'Space Grotesk', sans-serif;
-        font-weight: 500;
-        font-size: 76px;
-        line-height: 1.02;
-        letter-spacing: -0.025em;
+        font-stretch: 112%;
+        font-weight: 650;
+        font-size: 74px;
+        line-height: 1;
+        letter-spacing: -0.035em;
       }
       .title {
         margin-top: 18px;
         font-size: 30px;
-        font-weight: 400;
-        color: #b4c1c8;
-        letter-spacing: -0.01em;
+        color: #bcb7ac;
       }
-      .rule {
-        margin: 30px 0 22px;
-        width: 190px;
-        height: 2px;
-        background: linear-gradient(90deg, #3fe0d0, rgba(63, 224, 208, 0));
-      }
-      .proof {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 19px;
-        font-weight: 500;
-        letter-spacing: 0.13em;
-        text-transform: uppercase;
+      .title b {
         color: #3fe0d0;
+        font-weight: 500;
       }
 
-      .foot {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 17px;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: #7d8d95;
+      .sheet {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding-top: 10px;
+        background:
+          linear-gradient(rgba(237, 233, 224, 0.22), rgba(237, 233, 224, 0.22)) left top / 100% 1px no-repeat,
+          repeating-linear-gradient(90deg, rgba(237, 233, 224, 0.22) 0 1px, transparent 1px 24px) left top / 100% 6px no-repeat;
       }
-      .foot .accent {
-        color: #b4c1c8;
+      .cell {
+        padding: 16px 18px 0 0;
+      }
+      .cell + .cell {
+        padding-left: 18px;
+        border-left: 1px solid rgba(237, 233, 224, 0.1);
+      }
+      .k {
+        font-family: 'Martian Mono', monospace;
+        font-stretch: 87.5%;
+        font-size: 14px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #ede9e0;
+      }
+      .k i {
+        font-style: normal;
+        color: #3fe0d0;
+        margin-right: 10px;
+      }
+      .v {
+        margin-top: 8px;
+        font-size: 18px;
+        line-height: 1.35;
+        color: #bcb7ac;
       }
     </style>
   </head>
@@ -125,19 +176,38 @@
       <div class="veil"></div>
 
       <div class="top">
-        <span class="mark"></span>MOI
+        <span class="mark">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="7" width="10" height="10" rx="1.5" />
+            <path d="M10 3.5V7M14 3.5V7M10 17v3.5M14 17v3.5M3.5 10H7M3.5 14H7M17 10h3.5M17 14h3.5" />
+          </svg>
+        </span>
+        <span class="brand">MOI</span>
+        <span class="status"><span class="led"></span>Riyadh, Saudi Arabia</span>
       </div>
 
       <div>
         <div class="name">Muhammad Owais Iqbal</div>
-        <div class="title">Embedded Systems &amp; IoT Engineer</div>
-        <div class="rule"></div>
-        <div class="proof">Firmware · Wireless · Device-to-Cloud</div>
+        <div class="title">Embedded Systems &amp; IoT Engineer — <b>I build systems that leave the lab.</b></div>
       </div>
 
-      <div class="foot">
-        <span class="accent">Riyadh, Saudi Arabia</span>
-        <span>I build systems that leave the lab.</span>
+      <div class="sheet">
+        <div class="cell">
+          <div class="k"><i>01</i>Embedded</div>
+          <div class="v">Production firmware and device bring-up</div>
+        </div>
+        <div class="cell">
+          <div class="k"><i>02</i>Connectivity</div>
+          <div class="v">LTE-M, NB-IoT, BLE, GPS, LoRa and XBee</div>
+        </div>
+        <div class="cell">
+          <div class="k"><i>03</i>Device mgmt</div>
+          <div class="v">OTA/FOTA pipelines and BLE configuration</div>
+        </div>
+        <div class="cell">
+          <div class="k"><i>04</i>Deployment</div>
+          <div class="v">Field testing and AWS/GCP cloud integration</div>
+        </div>
       </div>
     </div>
   </body>

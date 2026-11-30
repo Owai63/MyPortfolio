@@ -1,15 +1,13 @@
 import { Suspense, lazy, useEffect } from 'react';
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  useLocation,
-} from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Home } from './routes/Home';
 import { RouteFallback } from './components/RouteFallback';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { useUi } from './i18n/useContent';
 import { ChatWidget } from './components/chat/ChatWidget';
+import { CommandPalette } from './components/CommandPalette';
+import { MobileDock } from './components/MobileDock';
+import { Toaster } from './components/ui/Toaster';
 
 const CaseStudy = lazy(() =>
   import('./routes/CaseStudy').then((m) => ({ default: m.CaseStudy })),
@@ -61,7 +59,12 @@ export function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+
+        {/* Global chrome, shared by every route */}
+        <CommandPalette />
+        <MobileDock />
         <ChatWidget />
+        <Toaster />
       </BrowserRouter>
     </LanguageProvider>
   );

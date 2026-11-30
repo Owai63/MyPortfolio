@@ -7,6 +7,8 @@
    ========================================================================== */
 
 export const curatedAr: Record<string, string> = {
+  "Drag to look around": "اسحب لاستكشاف المشهد",
+  "Drag to rotate": "اسحب للتدوير",
   "Linear Discriminant Analysis": "تحليل التمييز الخطي",
   "CGPA /": "المعدل التراكمي /",
   "Phone": "الهاتف",
@@ -51,13 +53,11 @@ export const curatedAr: Record<string, string> = {
   "Copied ✓": "تم النسخ ✓",
   "Copy": "نسخ",
   "Cross-platform BLE": "BLE متعدّد المنصّات",
-  "CV": "السيرة_الذاتية",
   "Deployed": "منشور ميدانيًا",
   "Deployment": "النشر",
   "Device management": "إدارة الأجهزة",
   "Device Management & OTA Platform": "منصّة إدارة الأجهزة والتحديث عن بُعد (OTA)",
   "Device-to-Cloud Systems": "أنظمة من الجهاز إلى السحابة",
-  "Discuss this project →": "ناقش هذا المشروع →",
   "Download CV": "تحميل السيرة الذاتية",
   "Education": "التعليم",
   "Education, Recognition & Credentials": "التعليم والتقدير والشهادات",
@@ -181,4 +181,139 @@ export const curatedAr: Record<string, string> = {
   "Wireless & Connectivity": "الاتصال اللاسلكي",
   "Work": "الأعمال",
   "العربية": "English",
+
+  /* ------------------------------------------------------------------------
+     v7 redesign — hand-written. Latin acronyms stay Latin; {placeholders}
+     are placed where Arabic grammar wants them; arrows point the way Arabic
+     reads.
+     ---------------------------------------------------------------------- */
+
+  // the dock's short CV label (the file name has its own Arabic, in downloadCv.ts)
+  "CV": "السيرة",
+  "Discuss this project →": "ناقش هذا المشروع ←",
+
+  // short project names
+  "MYMO2 tracker": "جهاز التتبّع MYMO2",
+  "Shooting-range control": "التحكّم بميدان الرماية",
+  "Device management & OTA": "إدارة الأجهزة وOTA",
+  "Lifecycle database": "قاعدة بيانات دورة الحياة",
+  "Violence detection": "كشف العنف",
+  "BCI wheelchair": "كرسي متحرّك بالتحكّم الدماغي",
+  "Pet tracker": "متتبّع الحيوانات الأليفة",
+  "Cedrus website": "موقع Cedrus",
+  "Hospital website": "موقع المستشفى",
+  "Gesture-controlled car": "سيارة تُقاد بالإيماءات",
+  "FSM traffic controller": "متحكّم إشارات المرور FSM",
+  "Bank management system": "نظام إدارة البنك",
+  "Food ordering system": "نظام طلب الطعام",
+
+  // capabilities — the applied ML group
+  "Applied ML & Computer Vision": "تعلّم الآلة التطبيقي والرؤية الحاسوبية",
+  "Models built for real hardware — measured on held-out data, with the limits written down.":
+    "نماذج مبنية لعتاد حقيقي — تُقاس على بيانات اختبار معزولة، مع توثيق حدودها بوضوح.",
+  "PyTorch · Torchvision · CUDA / AMP": "PyTorch · Torchvision · CUDA / AMP",
+  "Video classification · R(2+1)D-18": "تصنيف الفيديو · R(2+1)D-18",
+  "OpenCV real-time inference": "استدلال لحظي باستخدام OpenCV",
+  "TorchScript / ONNX export": "التصدير إلى TorchScript / ONNX",
+  "scikit-learn · SVM · LDA": "scikit-learn · SVM · LDA",
+  "EEG signal processing": "معالجة إشارات EEG",
+  "Grad-CAM explainability": "قابلية التفسير عبر Grad-CAM",
+  "Proven in": "مُثبَت في",
+
+  // navigation, header, dock
+  "Skills": "المهارات",
+  "Embedded · IoT": "الأنظمة المدمجة · IoT",
+  "Site menu": "قائمة الموقع",
+  "Footer": "تذييل الصفحة",
+  "Quick actions": "إجراءات سريعة",
+  "Breadcrumb": "مسار التنقّل",
+  "Ask AI": "اسأل المساعد",
+
+  // command palette
+  "Search": "بحث",
+  "Search the portfolio": "البحث في ملف الأعمال",
+  "Close search": "إغلاق البحث",
+  "Ctrl": "Ctrl",
+  "Esc": "Esc",
+  "Search projects, technologies, sections…": "ابحث في المشاريع والتقنيات والأقسام…",
+  "Sections": "الأقسام",
+  "Projects": "المشاريع",
+  "Actions": "إجراءات",
+  "Elsewhere": "روابط خارجية",
+  "Nothing matches “{q}”.": "لا توجد نتائج مطابقة لـ «{q}».",
+  "to move": "للتنقّل",
+  "to open": "للفتح",
+  "to close": "للإغلاق",
+  "Copy email address": "نسخ عنوان البريد الإلكتروني",
+  "Write an email": "كتابة رسالة بريد إلكتروني",
+  "Call": "اتصال",
+  "Back to the top": "العودة إلى الأعلى",
+  "Browse all projects": "تصفّح جميع المشاريع",
+  "Email address copied": "تم نسخ عنوان البريد الإلكتروني",
+
+  // work
+  "Live 3D · reconstruction": "نموذج ثلاثي الأبعاد حي · إعادة بناء",
+  "Live 3D · illustrative scene": "مشهد ثلاثي الأبعاد حي · توضيحي",
+  "{featured} featured systems · {all} projects in the full index":
+    "{featured} أنظمة مختارة · {all} مشروعًا في الفهرس الكامل",
+  "Details": "التفاصيل",
+  "Less": "أقل",
+  "Chapters": "الفصول",
+  "More builds": "مشاريع أخرى",
+  "Products, freelance builds and academic projects beyond the featured six — each with its own case study.":
+    "منتجات ومشاريع مستقلة وأكاديمية إلى جانب الأنظمة الستة المختارة — لكلٍّ منها دراسة حالة خاصة.",
+  "Open the full index · {n} projects": "افتح الفهرس الكامل · {n} مشروعًا",
+
+  // project index
+  "Filter projects by name or technology": "تصفية المشاريع حسب الاسم أو التقنية",
+  "Search by name or technology — e.g. BLE, LoRa, PyTorch": "ابحث بالاسم أو التقنية — مثل BLE أو LoRa أو PyTorch",
+  "Showing {n} of {total}": "عرض {n} من {total}",
+  "No project matches that search.": "لا يوجد مشروع يطابق هذا البحث.",
+  "3D model": "نموذج ثلاثي الأبعاد",
+  "Clear": "مسح",
+
+  // MYMO2 schematic
+  "Simplified schematic of the components described in the case study — not a capture of live traffic.":
+    "مخطط مبسّط للمكوّنات الموصوفة في دراسة الحالة — وليس التقاطًا لحركة بيانات حقيقية.",
+  "BLE configurator": "أداة تهيئة BLE",
+  "PC · mobile": "الحاسوب · الجوال",
+  "Provisioning": "التجهيز الأولي",
+  "Parameter tuning": "ضبط المعاملات",
+  "Status monitoring": "مراقبة الحالة",
+  "Tracker unit": "وحدة التتبّع",
+  "GPS fix acquisition": "التقاط موقع GPS",
+  "LTE connectivity": "اتصال LTE",
+  "Memory & power states": "الذاكرة وحالات الطاقة",
+  "Backend": "الخادم الخلفي",
+  "Telemetry ingestion": "استقبال بيانات القياس عن بُعد",
+  "Secondary pipelines · GCP": "خطوط بيانات ثانوية · GCP",
+  "BLE GATT · custom services": "BLE GATT · خدمات مخصّصة",
+  "LTE · HTTP": "LTE · HTTP",
+  "Telemetry": "القياس عن بُعد",
+  "GNSS": "GNSS",
+  "Position fix": "تحديد الموقع",
+
+  // experience
+  "Career span": "المسار المهني",
+  "Core roles": "الأدوار الأساسية",
+  "Additional": "إضافية",
+  "Now": "الآن",
+  "Show {n} more": "عرض المزيد ({n})",
+  "Show less": "عرض أقل",
+
+  // contact + footer
+  "{time} in Riyadh": "{time} بتوقيت الرياض",
+  "Ask the AI assistant": "اسأل المساعد الذكي",
+  "Direct lines": "قنوات التواصل المباشر",
+  "Every object on the bench is generated in code and rendered live in WebGL.":
+    "كل عنصر على طاولة العمل مُولَّد برمجيًا ويُعرض مباشرةً عبر WebGL.",
+
+  // case study
+  "Category": "الفئة",
+  "Brief": "نظرة عامة",
+  "Contents": "المحتويات",
+  "Previous": "السابق",
+  "Next": "التالي",
+  "More case studies": "دراسات حالة أخرى",
+  "The sequence": "التسلسل",
 };

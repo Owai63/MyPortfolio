@@ -45,7 +45,6 @@ import {
   STAGE,
   ROOM,
   LAPTOP,
-  LAPTOP_BENCH_SPOT,
   MONITORS,
   SCOPE,
   PSU,
@@ -78,12 +77,14 @@ function useProgressiveMount(total: number, enabled: boolean) {
 
 /* --- devices ------------------------------------------------------------- */
 
+const BENCH_ORIGIN: [number, number, number] = [0, 0, 0];
+
 /** Where a chapter's subject physically stands. Devices are modelled with
  *  their origin on whatever they sit on, so this is just the surface. */
 function stageOrigin(kind: StageKind): [number, number, number] {
   switch (kind) {
-    case 'laptop':
-      return LAPTOP_BENCH_SPOT;
+    case 'bench':
+      return BENCH_ORIGIN;
     case 'room':
       return ROOM.stage;
     default:
@@ -123,22 +124,37 @@ function InspectedDevice({ entry, detail }: { entry: DeviceEntry; detail: Detail
 
   useFrame((_, delta) => {
     if (!spin.current) return;
-    // a slow turntable, plus a nudge from the pointer so the object feels
-    // held rather than displayed
-    sceneState.turntable += Math.min(delta, 1 / 30) * 0.16;
+    const d = Math.min(delta, 1 / 30);
+    /* A slow turntable, plus a nudge from the pointer so the object feels
+       held rather than displayed. A drag takes it over completely: the page
+       writes `turntable` directly while a finger is down, and on release the
+       flick it left behind in `spinVel` carries on and bleeds away before the
+       idle turn resumes — so the device can be turned to any side and looked
+       at, rather than only caught as it happens to come round. */
+    if (!sceneState.dragging) {
+      sceneState.turntable += d * 0.16 + sceneState.spinVel * d;
+      sceneState.spinVel = THREE.MathUtils.damp(sceneState.spinVel, 0, 2.4, d);
+    }
     spin.current.rotation.y =
       entry.inspect.rotation[1] + sceneState.turntable + sceneState.pointerX * 0.35;
     spin.current.rotation.x = THREE.MathUtils.damp(
       spin.current.rotation.x,
-      entry.inspect.rotation[0] - sceneState.pointerY * 0.12,
-      3,
-      Math.min(delta, 1 / 30),
+      entry.inspect.rotation[0] - sceneState.pointerY * 0.12 + sceneState.orbitPitch,
+      sceneState.dragging ? 12 : 3,
+      d,
     );
   });
 
+  /* The offset sits INSIDE the turntable: a scene whose origin is at one end
+     (a camera stand's foot, a fixture's corner) still turns about its own
+     middle rather than swinging round the end. */
   return (
-    <group position={[0, 0, 0]} scale={entry.inspect.scale}>
-      <group ref={spin}>{entry.render({ activeRef: always, detail })}</group>
+    <group scale={entry.inspect.scale}>
+      <group ref={spin}>
+        <group position={entry.inspect.position}>
+          {entry.render({ activeRef: always, detail })}
+        </group>
+      </group>
     </group>
   );
 }
@@ -227,6 +243,77 @@ export function Workbench({
   });
 
   const mounted = useProgressiveMount(DEVICES.length, bench);
+
+  /* Warm-up. Every device is mounted but invisible until its chapter arrives,
+     and three.js neither compiles a material's shader nor uploads its textures
+     until the first frame that actually draws it. Left alone, that work lands
+     in the middle of the scroll into each chapter — the one moment the camera
+     is moving and a dropped frame is most visible.
+
+     So once the last device is up, do it early, while the reader is still on
+     the hero: ask for every program in the graph (hidden objects included —
+     `compile` walks the whole scene, not just what is visible) without
+     blocking on the link, then upload the textures one per idle slot so no
+     single slice is long enough to feel. Entirely best-effort: if any of it
+     throws, the scene simply warms up the old way, on demand. */
+  useEffect(() => {
+    if (!bench || mounted < DEVICES.length) return;
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+      cancelIdleCallback?: (h: number) => void;
+    };
+    const idle = (cb: () => void) =>
+      w.requestIdleCallback
+        ? w.requestIdleCallback(cb, { timeout: 900 })
+        : window.setTimeout(cb, 120);
+    const cancel = (h: number) =>
+      w.cancelIdleCallback ? w.cancelIdleCallback(h) : clearTimeout(h);
+
+    let handle = 0;
+    let cancelled = false;
+    const queue: THREE.Texture[] = [];
+
+    const next = () => {
+      if (cancelled) return;
+      const texture = queue.pop();
+      if (!texture) return;
+      try {
+        gl.initTexture(texture);
+      } catch {
+        /* best effort */
+      }
+      if (queue.length) handle = idle(next);
+    };
+
+    handle = idle(() => {
+      if (cancelled) return;
+      try {
+        void gl.compileAsync(scene, camera).catch(() => {});
+        const seen = new Set<THREE.Texture>();
+        scene.traverse((o) => {
+          const material = (o as THREE.Mesh).material;
+          if (!material) return;
+          for (const m of Array.isArray(material) ? material : [material]) {
+            for (const value of Object.values(m)) {
+              const t = value as THREE.Texture | null;
+              if (t && t.isTexture && t.image && !seen.has(t)) {
+                seen.add(t);
+                queue.push(t);
+              }
+            }
+          }
+        });
+      } catch {
+        /* best effort */
+      }
+      if (queue.length) handle = idle(next);
+    });
+
+    return () => {
+      cancelled = true;
+      cancel(handle);
+    };
+  }, [bench, mounted, gl, scene, camera]);
 
   const inspected = useMemo(() => {
     if (mode !== 'inspect' || !slug) return null;

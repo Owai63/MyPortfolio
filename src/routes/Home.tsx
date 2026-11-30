@@ -1,37 +1,40 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Loader } from '../components/Loader';
 import { Nav } from '../components/Nav';
 import { BenchStage } from '../three/BenchStage';
 import { Hero } from '../components/sections/Hero';
-import { ImpactStrip } from '../components/sections/ImpactStrip';
-import { Interlude } from '../components/sections/Interlude';
 import { Work } from '../components/sections/Work';
-import { FeaturedStory } from '../components/sections/FeaturedStory';
-import { Capabilities } from '../components/sections/Capabilities';
 import { Experience } from '../components/sections/Experience';
-import { Recognition } from '../components/sections/Recognition';
-import { Philosophy } from '../components/sections/Philosophy';
+import { Capabilities } from '../components/sections/Capabilities';
+import { About } from '../components/sections/About';
+import { Closing } from '../components/sections/Closing';
 import { Contact } from '../components/sections/Contact';
 import { Footer } from '../components/sections/Footer';
 import { useLenis } from '../lib/useLenis';
 import { useBenchScroll } from '../lib/useBenchScroll';
-import { useCopy } from '../i18n/useContent';
-import styles from './Home.module.scss';
+import { useLang } from '../i18n/useContent';
+import { scrollToId } from '../lib/scroll';
 
 /**
- * Homepage flow, consolidated to five chapters so a recruiter scanning quickly
- * reaches the contact details:
+ * Homepage flow — five numbered chapters, each answering the next question a
+ * reader has:
  *
- *   Hero + proof → Impact strip → Work (incl. featured story) → Capabilities
- *   → Experience → Education/Recognition/Credentials → Contact (+ open to)
- *
- * Philosophy is a statement band between chapters rather than a chapter of its
- * own; Credentials and Opportunities were folded into the sections they belong
- * to. Nothing was deleted — the detail lives on the individual case studies.
+ *   Hero (+ datasheet)   who, what, available?        — the bench, wide
+ *   01 Work              what has been built           — the bench, chapter by chapter
+ *                        + the MYMO2 schematic and the rest of the index
+ *   02 Experience        where, in what role, since when
+ *   03 Capabilities      what it adds up to, with links to the proof
+ *   04 About             education, medals, credentials
+ *      Closing           the philosophy, over the bench's last shot
+ *   05 Contact           how to reach him, and for what
  */
 export function Home() {
   useLenis(true);
   useBenchScroll(true);
-  const copy = useCopy();
+  useHashScroll();
+  useRemeasureOnLanguage();
 
   return (
     <>
@@ -40,39 +43,42 @@ export function Home() {
       <Nav />
       <BenchStage />
 
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <Hero />
-        <ImpactStrip />
-
-        <Interlude id="interlude-open" label={copy.interlude.open} />
-
-        {/* Transparent: the work chapters are the window onto the bench. */}
-        <div className={styles.openStage}>
-          <Work />
-        </div>
-
-        <div className={styles.surface}>
-          <FeaturedStory />
-        </div>
-
-        <div className={styles.surface}>
-          <Capabilities />
-        </div>
-
-        <div className={styles.surface}>
-          <Experience />
-          <Philosophy />
-          <Recognition />
-        </div>
-
-        <Interlude id="interlude-close" label={copy.interlude.close} align="right" />
-
-        <div className={styles.surface}>
-          <Contact />
-        </div>
+        <Work />
+        <Experience />
+        <Capabilities />
+        <About />
+        <Closing />
+        <Contact />
       </main>
 
       <Footer />
     </>
   );
+}
+
+/** Arriving at "/#contact" from another page: wait for the layout to exist,
+ *  then go there without a long animated scroll. */
+function useHashScroll() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const id = decodeURIComponent(hash.slice(1));
+    const t = window.setTimeout(() => {
+      scrollToId(id, { immediate: true });
+      ScrollTrigger.refresh();
+    }, 120);
+    return () => window.clearTimeout(t);
+  }, [hash]);
+}
+
+/** Arabic copy is a different length and the page is mirrored, so every
+ *  measured camera band is stale after a language switch. */
+function useRemeasureOnLanguage() {
+  const { lang } = useLang();
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(raf);
+  }, [lang]);
 }

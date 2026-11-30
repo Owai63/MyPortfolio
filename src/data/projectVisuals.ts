@@ -14,6 +14,15 @@ export interface ProjectImage {
   position?: string;
 }
 
+/** Chapters whose live 3D scene ILLUSTRATES how the system works — a fleet
+ *  fixture, a records station, a camera feeding a clip buffer — rather than
+ *  reconstructing photographed hardware. Their windows say so. */
+export const ILLUSTRATIVE_SCENES: ReadonlySet<ProjectSlug> = new Set<ProjectSlug>([
+  'device-management',
+  'lifecycle-database',
+  'violence-detection',
+]);
+
 export const IMAGE_VISUALS: Partial<Record<ProjectSlug, ProjectImage>> = {
   mymo2: {
     src: '/assets/generated/projects/mymo2/mymo2-route.webp',
@@ -40,33 +49,33 @@ export const IMAGE_VISUALS: Partial<Record<ProjectSlug, ProjectImage>> = {
     alt: 'Conceptual visualization of EEG brain signals controlling a powered wheelchair.',
   },
   'pet-tracker': {
-    src: '/assets/generated/projects/pet-tracker/pet-tracker-hero.png',
+    src: '/assets/generated/projects/pet-tracker/pet-tracker-hero.webp',
     alt: 'Conceptual visualization of a low-power pet tracker collar with a GPS route and dog silhouette.',
   },
   'cedrus-website': {
-    src: '/assets/generated/projects/cedrus-website/web-project-hero.png',
+    src: '/assets/generated/projects/cedrus-website/web-project-hero.webp',
     alt: 'Conceptual multi-device mockup representing a responsive corporate website build.',
   },
   'hospital-website': {
     // Shared with cedrus-website — both are represented by the same generic
     // multi-device website mockup, since neither has a real product screenshot.
-    src: '/assets/generated/projects/cedrus-website/web-project-hero.png',
+    src: '/assets/generated/projects/cedrus-website/web-project-hero.webp',
     alt: 'Conceptual multi-device mockup representing a responsive multi-page website build.',
   },
   'gesture-car': {
-    src: '/assets/generated/projects/gesture-car/gesture-car-hero.png',
+    src: '/assets/generated/projects/gesture-car/gesture-car-hero.webp',
     alt: 'Conceptual visualization of a hand gesture commanding a robotic car over a wireless link.',
   },
   'fsm-traffic': {
-    src: '/assets/generated/projects/fsm-traffic/fsm-traffic-hero.png',
+    src: '/assets/generated/projects/fsm-traffic/fsm-traffic-hero.webp',
     alt: 'Conceptual visualization of a four-lane traffic intersection with finite-state-machine signal states.',
   },
   'bank-system': {
-    src: '/assets/generated/projects/bank-system/bank-management-hero.png',
+    src: '/assets/generated/projects/bank-system/bank-management-hero.webp',
     alt: 'Conceptual visualization of a bank management dashboard with secured account records.',
   },
   'food-order': {
-    src: '/assets/generated/projects/food-order/food-ordering-hero.png',
+    src: '/assets/generated/projects/food-order/food-ordering-hero.webp',
     alt: 'Conceptual multi-device mockup of an online food-ordering menu and cart interface.',
   },
 };

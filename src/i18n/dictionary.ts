@@ -24,7 +24,6 @@ import { rebuildWithMap } from './translatable';
 /** The canonical shape every section reads from. */
 export interface Dictionary {
   profile: typeof en.profile;
-  heroProof: typeof en.heroProof;
   impact: typeof en.impact;
   projects: typeof en.projects;
   featuredSlugs: typeof en.featuredSlugs;
@@ -42,7 +41,6 @@ export interface Dictionary {
 
 const enDict: Dictionary = {
   profile: en.profile,
-  heroProof: en.heroProof,
   impact: en.impact,
   projects: en.projects,
   featuredSlugs: en.featuredSlugs,

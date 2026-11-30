@@ -1,7 +1,7 @@
 {
   "name": "engineered-reality-portfolio",
   "private": true,
-  "version": "6.0.0",
+  "version": "7.0.0",
   "type": "module",
   "description": "ENGINEERED REALITY \u2014 cinematic portfolio for Muhammad Owais Iqbal Malik, Embedded Systems & IoT Engineer",
   "scripts": {

@@ -201,9 +201,15 @@ export function useBenchScroll(enabled: boolean) {
       /* Work chapters alternate which column holds the visual (the `flip`
          class on odd chapters), so the camera alternates with them. Below the
          tablet breakpoint the grid collapses to one column and the visual sits
-         under the text, so the frame stays centred. */
+         under the text, so the frame stays centred.
+
+         In Arabic the grid is mirrored — the visual column of an even chapter
+         is on the LEFT — so the bias flips with the writing direction, or the
+         device lands under the copy. Read per call: it is one attribute read,
+         and the language can change without a scroll. */
       const narrow = window.innerWidth < 900;
-      sceneState.frameBias = narrow ? 0 : index % 2 === 0 ? 1 : -1;
+      const dir = document.documentElement.dir === 'rtl' ? -1 : 1;
+      sceneState.frameBias = narrow ? 0 : (index % 2 === 0 ? 1 : -1) * dir;
       /* Stacked layout: the visual sits under the copy rather than beside it,
          so the device has to be placed vertically instead of sideways. A
          fixed bias cannot work here — chapters are different heights, so the
@@ -216,12 +222,33 @@ export function useBenchScroll(enabled: boolean) {
          1 / 0.25 = 4. Clamped, because a tall chapter can push its hole below
          the fold and the device must stay on screen rather than track it out
          of sight. */
-      sceneState.frameBiasY = narrow
-        ? Math.max(
-            -1.1,
-            Math.min(1.3, ((bands[index].windowY - window.scrollY) / window.innerHeight - 0.5) * 4),
-          )
-        : 0;
+      if (!narrow) {
+        sceneState.frameBiasY = 0;
+      } else {
+        const tracked = Math.max(
+          -1.1,
+          Math.min(1.3, ((bands[index].windowY - window.scrollY) / window.innerHeight - 0.5) * 4),
+        );
+        /* Outside the work section there is no hole to aim at, and tracking
+           the nearest chapter's anyway is what used to ruin the phone's first
+           screen: the first hole is several screens below the hero, so the
+           bias sat pinned at its maximum, the bench was pushed off the bottom
+           of the frame, and the opening shot of the whole site was a picture
+           of the ceiling. The hero and the closing shot now have a framing of
+           their own — the bench held in the lower part of the screen, under
+           the copy — and blend into the tracked value as the first chapter
+           comes up. */
+        const REST = 0.62;
+        if (centerY < first.top) {
+          const t = smooth((centerY - heroCenter) / Math.max(1, first.top - heroCenter));
+          sceneState.frameBiasY = REST + (tracked - REST) * t;
+        } else if (centerY > last.bottom) {
+          const t = smooth((centerY - last.bottom) / Math.max(1, tailCenter - last.bottom));
+          sceneState.frameBiasY = tracked + (REST - tracked) * t;
+        } else {
+          sceneState.frameBiasY = tracked;
+        }
+      }
       sceneState.build = build;
       // power lags the build: the device is assembled before it lights up
       sceneState.power = smooth((build - 0.62) / 0.38);
@@ -288,7 +315,7 @@ export function useInspectScroll(enabled: boolean, bandId: string) {
           trigger: band,
           start: 'top 85%',
           end: 'bottom 45%',
-          scrub: 0.9,
+          scrub: 0.18,
           onUpdate: () => (sceneState.explode = proxy.value),
         },
       });
@@ -366,7 +393,7 @@ export function useRangeScroll(
           trigger: band,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.7,
+          scrub: 0.16,
           onUpdate: write,
         },
       });

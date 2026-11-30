@@ -46,22 +46,8 @@ export const profile: Profile = {
 };
 
 /* --------------------------------------------------------------------------
-   HERO PROOF — a five-second read of the profile.
-   Nothing new is claimed here: the discipline line restates `profile.title`
-   and `capabilities`, the points restate the Palmlabs role bullets, the
-   project technology stacks, and `profile.location`.
-   -------------------------------------------------------------------------- */
-export const heroProof = {
-  line: 'Embedded firmware · IoT devices · Wireless communication · Device-to-cloud platforms',
-  points: [
-    'Production IoT systems deployed',
-    'Firmware, BLE, LTE, GPS, LoRa and OTA',
-    'Based in Riyadh, Saudi Arabia',
-  ],
-};
-
-/* --------------------------------------------------------------------------
-   ENGINEERING IMPACT STRIP — focus → evidence, shown directly after the hero.
+   ENGINEERING IMPACT — focus → evidence. Rendered as the datasheet strip along
+   the foot of the hero: the five-second read of the profile.
    Each evidence line is a compression of the experience bullets and project
    records further down this file; it introduces no new factual claim.
    -------------------------------------------------------------------------- */
@@ -117,6 +103,9 @@ export interface Project {
   slug: ProjectSlug;
   index: string; // editorial chapter number
   name: string; // display name
+  /** A few words — rails, evidence links, the command palette. Restates the
+   *  name; it never adds a claim. */
+  short: string;
   kicker: string; // short category line
   org: string;
   role: string;
@@ -144,6 +133,7 @@ export const projects: Project[] = [
     slug: 'mymo2',
     index: '01',
     name: 'MYMO2 Vehicle Tracking Platform',
+    short: 'MYMO2 tracker',
     kicker: 'Vehicle tracking · device-to-cloud',
     org: 'Palmlabs',
     role: 'Embedded Systems Engineer',
@@ -191,6 +181,7 @@ export const projects: Project[] = [
     slug: 'shooting-range',
     index: '02',
     name: 'Shooting Range Embedded Control System',
+    short: 'Shooting-range control',
     kicker: 'Motion control · RF communication',
     org: 'Palmlabs',
     role: 'Embedded Systems Engineer',
@@ -243,6 +234,7 @@ export const projects: Project[] = [
     slug: 'device-management',
     index: '03',
     name: 'Device Management & OTA Platform',
+    short: 'Device management & OTA',
     kicker: 'Fleet management · firmware delivery',
     org: 'Palmlabs',
     role: 'Embedded Systems Engineer',
@@ -283,6 +275,7 @@ export const projects: Project[] = [
     slug: 'lifecycle-database',
     index: '04',
     name: 'Unified Device Lifecycle Database',
+    short: 'Lifecycle database',
     kicker: 'Production data · operations',
     org: 'Palmlabs',
     role: 'Embedded Systems Engineer',
@@ -328,6 +321,7 @@ export const projects: Project[] = [
     slug: 'violence-detection',
     index: '05',
     name: 'Robust Real-Time Violence Detection',
+    short: 'Violence detection',
     kicker: 'Video intelligence · real-time deep learning',
     org: 'Freelance Project',
     role: 'Machine Learning & Computer Vision Developer',
@@ -513,6 +507,7 @@ export const projects: Project[] = [
     slug: 'wheelchair',
     index: '06',
     name: 'Brain-Controlled Wheelchair',
+    short: 'BCI wheelchair',
     kicker: 'EEG brain-computer interface · machine learning',
     org: 'HITEC University',
     role: 'Final Year Project · ML & Systems',
@@ -648,6 +643,7 @@ export const projects: Project[] = [
     slug: 'pet-tracker',
     index: '07',
     name: 'Pet Tracker — NB-IoT/LTE-M Asset Tracker',
+    short: 'Pet tracker',
     kicker: 'Asset tracking · low-power connectivity',
     org: 'Palmlabs',
     role: 'Embedded Systems Engineer',
@@ -687,6 +683,7 @@ export const projects: Project[] = [
     slug: 'cedrus-website',
     index: '08',
     name: 'Cedrus Group — Corporate Website',
+    short: 'Cedrus website',
     kicker: 'Corporate website · frontend engineering',
     org: 'Cedrus Group (Pvt.) Ltd.',
     role: 'Web Developer Intern',
@@ -732,6 +729,7 @@ export const projects: Project[] = [
     slug: 'hospital-website',
     index: '09',
     name: 'Hospital Website',
+    short: 'Hospital website',
     kicker: 'Healthcare website · frontend engineering',
     org: 'Freelance Project',
     role: 'Frontend Developer',
@@ -777,6 +775,7 @@ export const projects: Project[] = [
     slug: 'gesture-car',
     index: '10',
     name: 'Hand Gesture Controlled Car',
+    short: 'Gesture-controlled car',
     kicker: 'Robotics · gesture control',
     org: 'Academic Project',
     role: 'Embedded Systems Developer',
@@ -816,6 +815,7 @@ export const projects: Project[] = [
     slug: 'fsm-traffic',
     index: '11',
     name: 'FSM 4-Lane Traffic Light Controller',
+    short: 'FSM traffic controller',
     kicker: 'Digital logic · FSM design',
     org: 'Academic Project',
     role: 'Digital Design Engineer',
@@ -855,6 +855,7 @@ export const projects: Project[] = [
     slug: 'bank-system',
     index: '12',
     name: 'Bank Management System',
+    short: 'Bank management system',
     kicker: 'Console application · OOP',
     org: 'Academic Project',
     role: 'C++ Developer',
@@ -894,6 +895,7 @@ export const projects: Project[] = [
     slug: 'food-order',
     index: '13',
     name: 'Online Food Ordering System',
+    short: 'Food ordering system',
     kicker: 'Full-stack web · food ordering',
     org: 'Academic Project',
     role: 'Full-Stack Web Developer',
@@ -942,13 +944,23 @@ export const featuredSlugs: ProjectSlug[] = [
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
 
 /* --------------------------------------------------------------------------
-   CAPABILITIES — five focused groups (no proficiency percentages)
+   CAPABILITIES — six focused groups (no proficiency percentages)
+
+   `slugs` lists the case studies that evidence a group. Every link is backed
+   by that project's own record above (its tech list or its section text) —
+   it is a pointer to proof, not a new claim. The key is named `slugs` so the
+   translation walk skips it (see i18n/translatable.ts).
+
+   The sixth group, Applied ML & Computer Vision, gathers what the
+   violence-detection and wheelchair records already state; it adds no
+   technology that is not listed on those two case studies.
    -------------------------------------------------------------------------- */
 export interface Capability {
   id: string;
   title: string;
   line: string;
   items: string[];
+  slugs: ProjectSlug[];
 }
 export const capabilities: Capability[] = [
   {
@@ -956,30 +968,42 @@ export const capabilities: Capability[] = [
     title: 'Embedded Firmware',
     line: 'Bare-metal and RTOS firmware on ARM Cortex-M, from bring-up to production.',
     items: ['C / C++', 'STM32 · nRF9160 · ATSAME70 · ESP32 · EC200U', 'Zephyr RTOS (nRF Connect SDK)', 'Peripheral drivers · bootloaders', 'Motor control · encoders · limit switches', 'UART / SPI / I²C', 'Verilog HDL'],
+    slugs: ['mymo2', 'shooting-range', 'pet-tracker', 'gesture-car', 'fsm-traffic'],
   },
   {
     id: 'wireless',
     title: 'Wireless & Connectivity',
     line: 'Getting devices to talk — short-range, long-range, and cellular.',
     items: ['BLE (GATT)', 'LTE-M · NB-IoT', 'GPS / GNSS', 'XBee API · LoRa', 'Modem AT-command layer', 'RF field validation & range testing', 'LTE / 4G RAN fundamentals'],
+    slugs: ['mymo2', 'shooting-range', 'pet-tracker', 'gesture-car'],
   },
   {
     id: 'cloud',
     title: 'Device-to-Cloud Systems',
     line: 'The path from the chip to a dashboard someone can act on.',
     items: ['FOTA / OTA pipelines (HTTP, XBee/LoRa)', 'Cross-platform BLE configurators', 'AWS EC2 / S3 / IAM', 'GCP telemetry pipelines', 'REST APIs · HTTP / MQTT', 'Fleet & telemetry dashboards'],
+    slugs: ['mymo2', 'device-management', 'shooting-range'],
   },
   {
     id: 'infra',
     title: 'Production Infrastructure',
     line: 'The database and servers that keep an operation running.',
     items: ['MySQL production databases', 'Device / tracker records · SIM / IMEI', 'Linux / Ubuntu hardening', 'Nginx reverse proxies', 'WireGuard VPN · TLS', 'Monitoring & alerting'],
+    slugs: ['lifecycle-database', 'mymo2'],
   },
   {
     id: 'testing',
     title: 'Testing & Deployment',
     line: 'Making sure it works outside the demo.',
     items: ['Structured hardware bring-up', 'GPS acquisition · connectivity · RF range testing', 'Integrity-checked OTA with rollback', 'Field deployment & follow-up', 'Embedded debugging', 'Jira workflow'],
+    slugs: ['mymo2', 'shooting-range', 'device-management'],
+  },
+  {
+    id: 'ml',
+    title: 'Applied ML & Computer Vision',
+    line: 'Models built for real hardware — measured on held-out data, with the limits written down.',
+    items: ['PyTorch · Torchvision · CUDA / AMP', 'Video classification · R(2+1)D-18', 'OpenCV real-time inference', 'TorchScript / ONNX export', 'scikit-learn · SVM · LDA', 'EEG signal processing', 'Grad-CAM explainability'],
+    slugs: ['violence-detection', 'wheelchair'],
   },
 ];
 
@@ -1207,11 +1231,12 @@ export const philosophy = {
 /* --------------------------------------------------------------------------
    NAVIGATION
    -------------------------------------------------------------------------- */
-/* Four links only — the header stays uncrowded at tablet widths. Capabilities
-   is reachable by scrolling from Work; availability moved into the hero. */
+/* Five sections, in page order. The header shows them from the tablet
+   breakpoint up; phones get them in the menu sheet and the bottom dock. */
 export const nav = [
   { label: 'Work', href: '#work' },
   { label: 'Experience', href: '#experience' },
+  { label: 'Skills', href: '#capabilities' },
   { label: 'About', href: '#about' },
   { label: 'Contact', href: '#contact' },
 ];

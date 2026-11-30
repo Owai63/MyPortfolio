@@ -1,10 +1,9 @@
 /* ============================================================================
    ui — interface micro-copy (not portfolio content)
    ----------------------------------------------------------------------------
-   Buttons, aria labels, chatbot UI, CV labels. ENGLISH ONLY — this is authored
-   copy, and the Arabic for every string here is produced once by
-   `npm run translate` and served from the Arabic map. Portfolio *facts* live in
-   the content dictionary; only chrome lives here.
+   Buttons, aria labels, the command palette, the assistant, the dock. ENGLISH
+   ONLY — the Arabic for every string here lives in curated.ar.ts or ar.json.
+   Portfolio *facts* live in the content dictionary; only chrome lives here.
    ========================================================================== */
 
 export interface UiStrings {
@@ -12,16 +11,39 @@ export interface UiStrings {
   skipToContent: string;
   languageName: string; // label of the *other* language on the toggle
   switchLanguage: string; // aria-label for the toggle
-  availabilityFallback: string;
+  brandSub: string;
 
   // CV
   downloadCv: string;
-  cvGenerating: string;
-  cvFileLabel: string; // used in the generated file name segment
+  cvShort: string;
+
+  // search / command palette
+  search: string;
+  searchOpen: string;
+  searchClose: string;
+  kbdCtrl: string;
+  kbdEsc: string;
+  palettePlaceholder: string;
+  paletteSections: string;
+  paletteProjects: string;
+  paletteActions: string;
+  paletteLinks: string;
+  /** {q} is the reader's query */
+  paletteEmpty: string;
+  paletteMove: string;
+  paletteOpen: string;
+  paletteClose: string;
+  actionCopyEmail: string;
+  actionWriteEmail: string;
+  actionCall: string;
+  actionTop: string;
+  actionAllProjects: string;
+  emailCopied: string;
 
   // chat widget
   chatOpen: string;
   chatClose: string;
+  chatFab: string;
   chatTitle: string;
   chatSubtitle: string;
   chatPlaceholder: string;
@@ -29,20 +51,21 @@ export interface UiStrings {
   chatGreeting: string;
   chatError: string;
   chatBusy: string;
-  chatThinking: string;
   chatDownloadCv: string;
   chatSuggest1: string;
   chatSuggest2: string;
   chatSuggest3: string;
   chatDisclaimer: string;
 
-  // landmarks & aria labels (previously hardcoded in components)
+  // landmarks & aria labels
   navHome: string;
   navPrimary: string;
   navMobile: string;
+  navFooter: string;
+  dockLabel: string;
+  breadcrumb: string;
   menuOpen: string;
   menuClose: string;
-  heroLandmark: string;
   filterProjects: string;
   technologies: string;
   /** Placeholder template — {subject} is substituted at render time, so the
@@ -58,7 +81,6 @@ export interface UiStrings {
   // decorative overlays
   loaderEyebrow: string;
   conceptualOverlay: string;
-  featuredAlt: string;
 
   // document <head>
   docTitle: string;
@@ -69,25 +91,44 @@ export const uiEn: UiStrings = {
   skipToContent: 'Skip to content',
   languageName: 'العربية',
   switchLanguage: 'Switch language to Arabic',
-  availabilityFallback: 'Available for relevant opportunities',
+  brandSub: 'Embedded · IoT',
 
   downloadCv: 'Download CV',
-  cvGenerating: 'Preparing CV…',
-  cvFileLabel: 'CV',
+  cvShort: 'CV',
+
+  search: 'Search',
+  searchOpen: 'Search the portfolio',
+  searchClose: 'Close search',
+  kbdCtrl: 'Ctrl',
+  kbdEsc: 'Esc',
+  palettePlaceholder: 'Search projects, technologies, sections…',
+  paletteSections: 'Sections',
+  paletteProjects: 'Projects',
+  paletteActions: 'Actions',
+  paletteLinks: 'Elsewhere',
+  paletteEmpty: 'Nothing matches “{q}”.',
+  paletteMove: 'to move',
+  paletteOpen: 'to open',
+  paletteClose: 'to close',
+  actionCopyEmail: 'Copy email address',
+  actionWriteEmail: 'Write an email',
+  actionCall: 'Call',
+  actionTop: 'Back to the top',
+  actionAllProjects: 'Browse all projects',
+  emailCopied: 'Email address copied',
 
   chatOpen: 'Open assistant',
   chatClose: 'Close assistant',
+  chatFab: 'Ask AI',
   chatTitle: 'Ask about Owais',
   chatSubtitle: 'AI assistant · grounded in this portfolio',
   chatPlaceholder: 'Ask about experience, projects, skills…',
   chatSend: 'Send',
   chatGreeting:
     "Hi — I'm the assistant for this portfolio. Ask me about Owais's embedded and IoT work, experience, or skills. I can also generate his CV.",
-  chatError:
-    'Sorry, I could not reach the assistant. Please try again in a moment.',
+  chatError: 'Sorry, I could not reach the assistant. Please try again in a moment.',
   chatBusy:
     'The assistant has reached its request limit for now. Please try again later, or email owais1.iqbal@gmail.com.',
-  chatThinking: 'Thinking…',
   chatDownloadCv: 'Download CV',
   chatSuggest1: 'What does Owais do?',
   chatSuggest2: 'Tell me about the MYMO2 tracker',
@@ -96,10 +137,12 @@ export const uiEn: UiStrings = {
 
   navHome: 'Home — Muhammad Owais Iqbal',
   navPrimary: 'Primary',
-  navMobile: 'Mobile',
+  navMobile: 'Site menu',
+  navFooter: 'Footer',
+  dockLabel: 'Quick actions',
+  breadcrumb: 'Breadcrumb',
   menuOpen: 'Open menu',
   menuClose: 'Close menu',
-  heroLandmark: 'Introduction',
   filterProjects: 'Filter projects',
   technologies: 'Technologies',
   technologiesOf: '{subject} technologies',
@@ -111,8 +154,6 @@ export const uiEn: UiStrings = {
 
   loaderEyebrow: 'Engineered Reality',
   conceptualOverlay: 'CONCEPTUAL · ILLUSTRATIVE OVERLAY',
-  featuredAlt:
-    'Conceptual visualization of a vehicle connected to cloud services through a cellular data path.',
 
   docTitle: 'Muhammad Owais Iqbal — Embedded Systems & IoT Engineer',
   docDescription:

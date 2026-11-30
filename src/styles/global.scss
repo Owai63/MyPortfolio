@@ -1,58 +1,96 @@
 @use 'tokens' as *;
 
 /* ===========================================================================
-   RUNTIME PALETTE — CSS custom properties (readable from CSS Modules)
+   RUNTIME PALETTE — CSS custom properties (readable from every CSS Module)
    =========================================================================== */
 :root {
-  // Environment — near black, layered
-  --bg: #05070a;
-  --bg-1: #080b10;
-  --bg-2: #0d1218;
-  --surface: rgba(255, 255, 255, 0.022);
-  --surface-2: rgba(255, 255, 255, 0.04);
-  --line: rgba(255, 255, 255, 0.08);
-  --line-soft: rgba(255, 255, 255, 0.05);
+  color-scheme: dark;
 
-  // Text — three tiers with real separation between them.
-  // --text        primary copy and project descriptions
-  // --text-dim    secondary prose
-  // --text-mute   metadata / technical labels (kept ≥ 4.5:1 on --bg)
-  --text: #eef3f6;
-  --text-dim: #b4c1c8;
-  --text-mute: #7d8d95;
+  // Surfaces — anodised black, layered by a step each
+  --bg: #07090b;
+  --bg-1: #0b0d10;
+  --bg-2: #101317;
+  --bg-3: #171b20;
+  --surface: rgba(237, 233, 224, 0.025);
+  --surface-2: rgba(237, 233, 224, 0.045);
 
-  // Signals — restrained
+  // Hairlines — warm, so they belong to the ink rather than to the screen
+  --line-soft: rgba(237, 233, 224, 0.06);
+  --line: rgba(237, 233, 224, 0.1);
+  --line-strong: rgba(237, 233, 224, 0.2);
+
+  // Ink — silkscreen cream in three tiers, each ≥ 4.5:1 on --bg-2
+  --text: #ede9e0;
+  --text-dim: #bcb7ac;
+  --text-mute: #8e897f;
+
+  // Signals
   --cyan: #3fe0d0;
-  --cyan-bright: #6cf5e8;
+  --cyan-bright: #7cf3e7;
   --cyan-dim: rgba(63, 224, 208, 0.55);
   --cyan-glow: rgba(63, 224, 208, 0.14);
-  --amber: #f6a250;
-  --amber-dim: rgba(246, 162, 80, 0.5);
-  --amber-glow: rgba(246, 162, 80, 0.12);
+  --cyan-ink: #03130f; // text set on a cyan fill
+  --amber: #f2a65a;
+  --amber-dim: rgba(242, 166, 90, 0.5);
+  --amber-glow: rgba(242, 166, 90, 0.14);
+  --green: #9be27a;
 
-  // Fonts
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  // Chart marks. Validated with the dataviz palette checks on the dark
+  // surface (lightness band, CVD + normal-vision separation, contrast):
+  // emphasis form — one accent, one de-emphasis neutral.
+  --chart-accent: #27b3a6;
+  --chart-muted: #66625a;
+  --chart-grid: rgba(237, 233, 224, 0.08);
 
-  // Editorial type scale (fluid).
-  // --fs-label is the floor for small technical labels: never below 0.75rem.
-  --fs-label: 0.75rem;
-  --fs-eyebrow: clamp(0.75rem, 0.9vw, 0.82rem);
-  --fs-body: clamp(0.98rem, 1.1vw, 1.06rem);
-  --fs-lead: clamp(1.12rem, 1.8vw, 1.42rem);
-  --fs-h3: clamp(1.3rem, 2.4vw, 1.9rem);
-  --fs-h2: clamp(2rem, 5vw, 3.6rem);
-  --fs-display: clamp(2.8rem, 11vw, 9.5rem);
+  // Type
+  --font-display: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Martian Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --display-stretch: 112%;
+  // multiplies every tracked label; RTL sets it to 0
+  --track-k: 1;
 
-  --header-h: 4.5rem;
-  --z-nav: 100;
+  --fs-micro: 0.66rem;
+  --fs-label: 0.7rem;
+  --fs-sm: 0.875rem;
+  --fs-body: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --fs-lead: clamp(1.0625rem, 0.99rem + 0.4vw, 1.3rem);
+  --fs-h3: clamp(1.2rem, 1.04rem + 0.75vw, 1.6rem);
+  --fs-h2: clamp(1.9rem, 1.3rem + 2.5vw, 3.35rem);
+  --fs-display: clamp(2.4rem, 1rem + 6vw, 6.6rem);
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+
+  --header-h: 60px;
+  // 1 while the header is on screen, 0 while it is tucked away (phones,
+  // scrolling down). Sticky elements offset by header-h × this.
+  --header-shown: 1;
+  // set by the mobile dock while it is present, so the page can clear it
+  --dock-space: 0px;
+
   --z-canvas: 1;
+  --z-grain: 2;
+  --z-content: 3;
+  --z-rail: 40;
+  --z-dock: 90;
+  --z-nav: 100;
+  --z-overlay: 200;
+  --z-toast: 300;
   --z-loader: 900;
 
   // Writing direction as a number, so transforms can be mirrored arithmetically
   // (translateX(calc(4px * var(--dir)))) instead of being duplicated per dir.
   --dir: 1;
+
+  @include up($bp-md) {
+    --header-h: 64px;
+  }
+}
+
+html[data-header='hidden'] {
+  --header-shown: 0;
 }
 
 /* ===========================================================================
@@ -66,9 +104,16 @@
   padding: 0;
 }
 
+/* `clip`, not `hidden`, on both: hidden turns the element into a scroll
+   container, which silently breaks every `position: sticky` inside it. clip
+   stops horizontal overflow without doing that. */
 html {
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: clip;
   scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
+  background: var(--bg);
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -77,20 +122,20 @@ html {
 }
 
 body {
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(circle at 50% 0%, rgba(63, 224, 208, 0.025), transparent 34rem),
-    linear-gradient(rgba(5, 7, 10, 0.985), rgba(5, 7, 10, 0.985));
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
   font-size: var(--fs-body);
-  line-height: 1.6;
+  font-stretch: 100%;
   font-weight: 400;
-  letter-spacing: 0.01em;
+  line-height: 1.62;
+  font-kerning: normal;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
-  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
 }
 
 // Lenis
@@ -101,12 +146,16 @@ html.lenis body {
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
 .lenis.lenis-stopped {
   overflow: hidden;
 }
 
 img,
 picture,
+video,
 canvas,
 svg {
   display: block;
@@ -118,52 +167,104 @@ a {
   text-decoration: none;
 }
 
-button {
+button,
+input,
+textarea,
+select {
   font: inherit;
   color: inherit;
+}
+button {
   background: none;
   border: none;
   cursor: pointer;
 }
+button:disabled {
+  cursor: default;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+/* `hidden` must win over any class that sets a display value */
+[hidden] {
+  display: none !important;
+}
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.68em;
+  font-stretch: 87.5%;
+}
 
 ::selection {
   background: var(--cyan);
-  color: #04110f;
+  color: var(--cyan-ink);
 }
 
 /* Focus — visible, on-brand */
 :focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 3px;
+}
+
+/* Scrollbars — a thin rail, only where scrollbars take up layout */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(237, 233, 224, 0.18) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(237, 233, 224, 0.16);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 /* ===========================================================================
    TYPOGRAPHY PRIMITIVES
    =========================================================================== */
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--fs-eyebrow);
-  font-weight: 500;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: calc(-0.018em * var(--track-k));
+  text-wrap: balance;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+.eyebrow,
+.label {
+  @include label;
   color: var(--text-mute);
 }
 
 .display {
-  font-family: var(--font-display);
-  font-weight: 500;
-  line-height: 0.92;
-  letter-spacing: -0.02em;
+  @include display;
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+/* Tabular figures wherever numbers line up in a column */
+.num,
+time {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ===========================================================================
@@ -178,60 +279,27 @@ h3 {
 
 .section {
   position: relative;
-  padding-block: clamp(5rem, 12vh, 10rem);
+  padding-block: clamp(4.5rem, 10vh, 8.5rem);
 }
 
-/* ---------------------------------------------------------------------------
-   SECTION SURFACES — rhythm without leaving the dark engineering palette.
-   Because almost everything sits on the same near-black, consecutive sections
-   blur into one another. These give alternating chapters a distinct ground.
-   --------------------------------------------------------------------------- */
-
-/* A cooler, blue-grey ground — reads as a different room, not a different site. */
-.section-tint {
-  background: linear-gradient(180deg, rgba(13, 20, 28, 0.9), rgba(9, 13, 19, 0.9));
-  border-block: 1px solid var(--line-soft);
-}
-
-/* Faint technical grid — engineering-drawing texture, fades out top and bottom. */
-.section-grid::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--line-soft) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: linear-gradient(to bottom, transparent, black 22%, black 78%, transparent);
-  opacity: 0.55;
-}
-.section-grid > * {
+/* An opaque reading surface laid over the fixed 3D canvas: anodised black
+   with a faint engineering-paper dot grid. */
+.surface {
   position: relative;
-  z-index: 1;
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(237, 233, 224, 0.045) 1px, transparent 1.25px);
+  background-size: 28px 28px;
+  background-position: -14px -14px;
 }
-
-/* Soft cyan pool behind a section that deserves emphasis. */
-.section-glow::after {
+/* Consecutive surfaces are separated by a ruler, not by a change of ground. */
+.surface + .surface::before {
   content: '';
   position: absolute;
   inset-inline: 0;
   top: 0;
-  height: 60%;
-  z-index: 0;
+  height: 9px;
+  @include ruler(var(--line-soft), var(--line));
   pointer-events: none;
-  background: radial-gradient(60% 100% at 50% 0%, var(--cyan-glow), transparent 70%);
-  opacity: 0.5;
-}
-
-/* Thin chapter divider between major blocks. */
-.chapter-rule {
-  position: relative;
-  height: 1px;
-  border: 0;
-  margin: 0;
-  background: linear-gradient(90deg, transparent, var(--line), transparent);
 }
 
 .hairline {
@@ -255,62 +323,54 @@ h3 {
 
 /* ===========================================================================
    RTL / ARABIC MODE
-   Arabic script does not use letter-spacing (it breaks ligatures) or
+   Arabic script does not use letter-spacing (it breaks the joins) or
    uppercasing, and reads right-to-left. The document root gets dir="rtl" and
    lang="ar" from the LanguageProvider; these rules adapt type + direction.
    =========================================================================== */
 html[dir='rtl'] {
-  --font-display: 'Cairo', 'Space Grotesk', system-ui, sans-serif;
-  --font-body: 'Cairo', 'Inter', system-ui, sans-serif;
-  --font-mono: 'Cairo', 'JetBrains Mono', ui-monospace, monospace;
-
-  // Mirrors every transform written as translateX(calc(N * var(--dir))).
+  --font-display: 'IBM Plex Sans Arabic', 'Archivo', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans Arabic', 'Archivo', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Sans Arabic', 'Martian Mono', ui-monospace, monospace;
+  --display-stretch: 100%;
+  --track-k: 0;
+  --label-case: none;
   --dir: -1;
 
-  // Arabic phrases run longer than their English equivalents and the script
-  // carries more vertical detail, so the display sizes are capped lower.
-  --fs-display: clamp(2.2rem, 8vw, 7rem);
-  --fs-h2: clamp(1.8rem, 4.2vw, 3rem);
-  --fs-h3: clamp(1.2rem, 2.1vw, 1.7rem);
+  // Arabic phrases run longer and the script carries more vertical detail,
+  // so the display sizes are capped lower.
+  --fs-display: clamp(2.1rem, 0.9rem + 5vw, 5.4rem);
+  --fs-h2: clamp(1.7rem, 1.2rem + 2.1vw, 2.9rem);
+  --fs-h3: clamp(1.15rem, 1rem + 0.7vw, 1.5rem);
+  --fs-label: 0.8rem;
 }
 html[dir='rtl'] body {
-  letter-spacing: 0;
-  font-weight: 400;
-  // Arabic ascenders/descenders and diacritics need more room than Latin.
   line-height: 1.85;
 }
-html[dir='rtl'] h1,
-html[dir='rtl'] h2,
-html[dir='rtl'] h3,
-html[dir='rtl'] .display {
-  letter-spacing: 0;
+html[dir='rtl'] :is(h1, h2, h3, h4, .display) {
   line-height: 1.35;
 }
-html[dir='rtl'] .eyebrow {
-  letter-spacing: 0.08em;
+html[dir='rtl'] :is(.eyebrow, .label) {
   text-transform: none;
 }
-html[dir='rtl'] p,
-html[dir='rtl'] li {
+html[dir='rtl'] :is(p, li, dd) {
   line-height: 1.85;
 }
 
-/* Latin technical acronyms embedded in Arabic text stay LTR and readable.
+/* Latin technical strings embedded in Arabic stay LTR and readable.
    `isolate` keeps "BLE" / "C++" / "LTE-M" from reordering around Arabic runs. */
 html[dir='rtl'] :is(code, .tech, [data-latin]) {
   direction: ltr;
   unicode-bidi: isolate;
+  font-family: 'Martian Mono', ui-monospace, monospace;
 }
-/* Latin-only chips (tech tags, capability items) inside an RTL column still
-   need to sit at the start of the line, not float to the Latin side. */
+/* …but a Latin chip inside an RTL column still sits at the start of the line. */
 html[dir='rtl'] [data-latin] {
   text-align: start;
 }
 
-/* Directional inline arrows point the other way in RTL. `scaleX(var(--dir))`
-   is used rather than a dir-scoped override so that module-level hover
-   transforms can compose with it (scale first, then translate) and travel in
-   the reading direction too. */
+/* Directional glyphs point the other way in RTL. scaleX(var(--dir)) rather
+   than a dir-scoped override, so module hover transforms can compose with it
+   and still travel in the reading direction. */
 [data-arrow] {
   transform: scaleX(var(--dir));
 }
@@ -318,32 +378,44 @@ html[dir='rtl'] [data-latin] {
 /* Skip link */
 .skip-link {
   position: fixed;
-  top: 0.5rem;
-  inset-inline-start: 0.5rem;
-  z-index: 999;
-  padding: 0.6rem 1rem;
+  top: 0.6rem;
+  inset-inline-start: 0.6rem;
+  z-index: 1000;
+  padding: 0.65rem 1rem;
   background: var(--bg-2);
   border: 1px solid var(--cyan);
+  border-radius: var(--radius-sm);
   color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  transform: translateY(-200%);
+  @include label(0.75rem);
+  transform: translateY(-220%);
   transition: transform 0.2s ease;
   &:focus {
     transform: translateY(0);
   }
 }
 
-/* Grain / atmosphere layer helper (procedural, no raster).
-   Deliberately NOT `mix-blend-mode: screen`: a blended full-viewport fixed
-   layer forces the compositor to re-blend the whole screen every frame and is
-   a major scroll-jank source. Against a near-black ground `screen` and plain
-   alpha are visually equivalent, so we take the cheap one. */
+/* Film grain over the scene — procedural, no raster. Plain alpha rather than a
+   blend mode: a blended full-viewport fixed layer makes the compositor
+   re-blend the whole screen every frame. Skipped on touch devices, where the
+   extra full-screen layer costs more than it adds. */
 .grain {
   pointer-events: none;
   position: fixed;
   inset: 0;
-  z-index: 2;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  z-index: var(--z-grain);
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  @media (hover: none), (pointer: coarse) {
+    display: none;
+  }
+}
+
+/* Everything the reader can read sits in one stacking layer above the fixed
+   canvas. Transparent parts of it are windows onto the scene. */
+#main {
+  position: relative;
+  z-index: var(--z-content);
+}
+#main:focus {
+  outline: none;
 }

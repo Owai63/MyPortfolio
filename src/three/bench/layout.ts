@@ -38,11 +38,6 @@ export const LAPTOP = {
   lidAngle: -1.86,
 };
 
-/** Where a rig belonging to a laptop-staged chapter sits: on the bench just
- *  left of the machine, so it falls into the lower corner of the frame when
- *  the camera comes round to read the screen. */
-export const LAPTOP_BENCH_SPOT: [number, number, number] = [0.10, 0, 0.36];
-
 export const MONITORS = {
   position: [0.46, 0, -0.36] as [number, number, number],
   yaw: -0.16,

@@ -133,8 +133,13 @@ function buildBench() {
     /** injection-moulded parts bins */
     bin: own(
       new THREE.MeshStandardMaterial({
-        color: '#1b56b8',
-        roughness: 0.55,
+        /* Deeper and less saturated than the catalogue blue these come in.
+           Under the ceiling run the brighter value read as the most luminous
+           thing in the room — a pair of plain cubes out-shouting the hardware
+           the page is about — and as flat, untextured boxes they have nothing
+           to justify that attention with. */
+        color: '#11284e',
+        roughness: 0.62,
         metalness: 0.05,
       }),
     ),
@@ -387,7 +392,12 @@ export function screenGlowMaterial(tint = '#8fc4ff', opacity = 0.42) {
       map: screenGlowTexture(),
       color: new THREE.Color(tint),
       transparent: true,
-      opacity,
+      /* Pulled back from the authored values. These were tuned while the
+         depth-of-field pass was stuck out of focus and smearing every screen,
+         which hid how strong they were; with the screens sharp, the full
+         value reads as a pale disc hanging in front of each monitor rather
+         than as light in the air. */
+      opacity: opacity * 0.34,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       toneMapped: false,

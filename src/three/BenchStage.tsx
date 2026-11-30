@@ -1,8 +1,8 @@
-import { Suspense, lazy, useEffect, useMemo } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo } from 'react';
 import { getDeviceProfile } from '../lib/quality';
-import { usePrefersReducedMotion } from '../lib/useMediaQuery';
+import { useLiveScene } from '../lib/useLiveScene';
 import { SceneFallback } from './SceneFallback';
-import { resetSceneState } from './sceneState';
+import { resetSceneState, sceneState } from './sceneState';
 import type { StageMode } from './bench/BenchCanvas';
 
 // Lazy-load the whole 3D bundle so it never blocks first paint or ships to
@@ -13,7 +13,8 @@ const BenchCanvas = lazy(() =>
 
 /**
  * Chooses the live workbench or the static fallback based on device capability
- * and motion preference.
+ * and motion preference (see useLiveScene — the same rule the page layout
+ * uses to decide what its device windows show).
  *
  * `mode="inspect"` puts a single device on the case study's inspection stage,
  * `mode="range"` dresses the shooting-range lane, and the default shows the
@@ -26,7 +27,7 @@ export function BenchStage({
   mode?: StageMode;
   slug?: string;
 }) {
-  const reduced = usePrefersReducedMotion();
+  const live = useLiveScene();
   const profile = useMemo(() => getDeviceProfile(), []);
 
   // A route change swaps which page the scene is serving; clear the pose so
@@ -35,10 +36,17 @@ export function BenchStage({
     resetSceneState(mode);
   }, [mode, slug]);
 
-  // No WebGL, low tier, or reduced-motion → static, calm fallback.
-  if (!profile.webgl || profile.tier === 'low' || reduced) {
-    return <SceneFallback />;
-  }
+  /* Whether there is a scene to wait for. A layout effect, so it has run
+     before the loader's own effect asks: with no live scene the page is ready
+     the moment it paints, and with one it is ready when the canvas says so
+     (see ReadySignal in BenchCanvas). Cleared on every mount because the
+     canvas is rebuilt when the reader comes back from a case study. */
+  useLayoutEffect(() => {
+    sceneState.ready = !live;
+    if (!live) window.dispatchEvent(new Event('bench:ready'));
+  }, [live, mode, slug]);
+
+  if (!live) return <SceneFallback />;
 
   return (
     <Suspense fallback={<SceneFallback />}>

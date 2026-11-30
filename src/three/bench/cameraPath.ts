@@ -35,7 +35,7 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { BENCH, STAGE, ROOM, laptopScreenPose } from './layout';
+import { BENCH, STAGE, ROOM } from './layout';
 import { DEVICES } from './devices/registry';
 import type { ProjectSlug } from '../../data/content';
 
@@ -201,35 +201,6 @@ function matShot(subject: [number, number, number], swing: number, drop: number)
   };
 }
 
-/** Sitting down to the laptop. Taken off the panel's real transform rather
- *  than typed in — the panel is at the end of a chain of a group yaw, a hinge
- *  angle and a plane rotation, and any number written here by hand is wrong
- *  the first time the machine is nudged.
- *
- *  `swing` comes round the panel's normal so the three chapters that share
- *  this screen are not the same photograph three times — but it is kept SMALL,
- *  and the variety is carried by height and standoff instead.
- *
- *  The first pass swung the lifecycle chapter 38 degrees off the normal, on
- *  the reasoning that three identical shots would be dull. That was solving
- *  the wrong problem at the expense of the right one: what is on this screen
- *  is a data table, and a table read from 38 degrees off-axis is not a table,
- *  it is a texture. Any variety that costs legibility on a chapter whose
- *  entire subject is the screen is variety bought at the wrong price. */
-function laptopShot(swing: number, lift: number, distance: number, fov: number): Shot {
-  const { center, normal } = laptopScreenPose();
-  const dir = normal.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), swing).normalize();
-  const pos = center.clone().addScaledVector(dir, distance);
-  pos.y += lift;
-  return {
-    pos: [pos.x, pos.y, pos.z],
-    // below the panel centre, so the screen rides high and the hardware it is
-    // talking to shows underneath it
-    look: [center.x, center.y - 0.05, center.z],
-    fov,
-  };
-}
-
 /** Standing out on the floor, facing a subject too big for the bench.
  *  Authored as a standpoint rather than derived from a standoff: this room is
  *  7m across, and "3.7m back from the chair along this vector" is a position
@@ -273,11 +244,20 @@ const CHAPTER_SHOTS: Partial<Record<ProjectSlug, Shot>> = {
     fov: 53,
   },
 
-  /* Three reads of the same screen, varied by height and standoff rather than
-     by yaw. The middle one is the data table, so it gets the squarest look. */
-  'device-management': laptopShot(0.24, 0.13, 0.72, 29),
-  'lifecycle-database': laptopShot(-0.06, 0.17, 0.70, 28),
-  'violence-detection': laptopShot(0.34, 0.06, 0.76, 30),
+  /* The three systems chapters, each a scene with a screen behind it that is
+     part of the same story — so each shot holds both. */
+
+  // the fixture on the mat from the front left, the rollout dashboard on the
+  // right-hand monitor over its shoulder
+  'device-management': { pos: [-0.47, 0.62, 1.2], look: [-0.04, 0.05, 0.04], fov: 30 },
+
+  // the records station at the right-hand end, from the front right, with
+  // the record it just read on the monitor behind
+  'lifecycle-database': { pos: [1.52, 0.63, 1.27], look: [0.93, 0.09, 0.08], fov: 30 },
+
+  // square on to the laptop: its screen on the left, the clip buffer riding
+  // in from the camera on its stand at the right
+  'violence-detection': { pos: [0.53, 0.64, 1.6], look: [0.5, 0.2, 0.1], fov: 30 },
 
   /* The chair, from the front left, standing. Far enough round that the office
      chair at the bench falls into the near edge of frame as a foreground
@@ -291,7 +271,8 @@ const CHAPTER_SHOTS: Partial<Record<ProjectSlug, Shot>> = {
 function fallbackShot(index: number): Shot {
   const entry = DEVICES[index];
   const room = entry.stageKind === 'room';
-  const base = room ? ROOM.stage : STAGE;
+  const base: [number, number, number] =
+    room ? ROOM.stage : entry.stageKind === 'bench' ? [0, 0, 0] : STAGE;
   const off = entry.lookOffset ?? [0, 0, 0];
   const aim: [number, number, number] = [
     base[0] + entry.stage.position[0] + off[0],
@@ -307,6 +288,40 @@ export const STATIONS: Station[] = [
   station(HERO),
   ...DEVICES.map((entry, i) => station(CHAPTER_SHOTS[entry.slug] ?? fallbackShot(i))),
   station(CLOSING),
+];
+
+/* Shots that only work in landscape, re-authored for a phone held upright.
+
+   Most chapters survive portrait because their subject is one object and the
+   lens simply opens (see portraitFraming). The range chapter does not: its
+   desktop shot is an ultra-wide whose whole point is holding the bench and the
+   track in one frame, and a portrait viewport shows a third of that width —
+   which turned out to be the office chair and nothing else. On a phone the
+   chapter gets a shot of the thing itself: stood closer, square on to the
+   target on its carriage. */
+const PORTRAIT_SHOTS: Partial<Record<ProjectSlug, Shot>> = {
+  /* The three systems scenes are framed wide on a desktop, where they share
+     the viewport with a panel of copy and fill only its window half. A phone
+     gives them the full width, so they come in to about half the standoff,
+     along the same line. */
+  'device-management': { pos: [-0.3, 0.37, 0.63], look: [-0.08, 0.08, 0.05], fov: 30 },
+  'lifecycle-database': { pos: [1.2, 0.4, 0.68], look: [0.9, 0.13, 0.08], fov: 30 },
+  'violence-detection': { pos: [0.515, 0.47, 0.87], look: [0.5, 0.25, 0.1], fov: 30 },
+
+  'shooting-range': {
+    pos: [-2.7, 1.0, 1.35],
+    look: [1.15, -0.85, 2.5],
+    fov: 44,
+  },
+};
+
+const STATIONS_PORTRAIT: Station[] = [
+  STATIONS[0],
+  ...DEVICES.map((entry, i) => {
+    const shot = PORTRAIT_SHOTS[entry.slug];
+    return shot ? station(shot) : STATIONS[1 + i];
+  }),
+  STATIONS[STATIONS.length - 1],
 ];
 
 /** Index of the last station. */
@@ -349,14 +364,15 @@ function holdLean(x: number) {
 
 /** Write the interpolated pose at floating station `t` into `out`.
  *  Allocation-free: called every frame. */
-export function sampleStation(t: number, out: CameraPose) {
+export function sampleStation(t: number, out: CameraPose, portrait = false) {
   const clamped = THREE.MathUtils.clamp(t, 0, LAST_STATION);
   const i = Math.floor(clamped);
   const j = Math.min(i + 1, LAST_STATION);
   const f = clamped - i;
 
-  const A = STATIONS[i];
-  const B = STATIONS[j];
+  const set = portrait ? STATIONS_PORTRAIT : STATIONS;
+  const A = set[i];
+  const B = set[j];
 
   /* The body eases with a sixth-order curve; the head finishes turning a
      little before the body stops, the way a person looks where they are going
@@ -371,8 +387,8 @@ export function sampleStation(t: number, out: CameraPose) {
   /* --- lean, weighted by how far this move actually walks. A move of a step
      or two keeps its lean and simply slides it across; a move across the room
      stands the camera up first. Without this the camera bobbed upright and
-     back down between the three laptop chapters, which are the same standpoint
-     read three ways. */
+     back down between neighbouring bench chapters, which are a step or two
+     apart along the front of the bench. */
   const travel = Math.abs(loopDelta(A.u, B.u)) * WALK_LENGTH;
   const rise = smoothstep((travel - 0.4) / 1.1);
   const wA = THREE.MathUtils.lerp(1 - sPos, holdLean(1 - sPos), rise);

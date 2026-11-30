@@ -1,0 +1,267 @@
+@use '../styles/tokens' as *;
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(4rem, 13vh, 9rem) 1rem 1rem;
+  background: rgba(3, 4, 5, 0.66);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.22s ease,
+    visibility 0s linear 0.22s;
+}
+.open {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.22s ease,
+    visibility 0s;
+}
+
+.panel {
+  position: relative;
+  width: min(660px, 100%);
+  max-height: min(600px, 100%);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-strong);
+  background: var(--bg-1);
+  box-shadow:
+    0 1px 0 rgba(237, 233, 224, 0.06) inset,
+    0 40px 100px -30px rgba(0, 0, 0, 0.95);
+  overflow: hidden;
+  transform: translateY(-8px) scale(0.985);
+  transition: transform 0.28s $ease-out;
+  /* viewfinder corners: the same mark the live scene wears */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    pointer-events: none;
+    @include brackets(10px, 1px, var(--cyan-dim));
+    opacity: 0.6;
+  }
+}
+.open .panel {
+  transform: none;
+}
+@include reduced-motion {
+  .overlay,
+  .panel {
+    transition: none;
+  }
+}
+
+/* --- field ---------------------------------------------------------------- */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0.6rem 0.35rem 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+:global(html[dir='rtl']) .field {
+  padding: 0.35rem 1.1rem 0.35rem 0.6rem;
+}
+.fieldIcon {
+  color: var(--cyan);
+  flex-shrink: 0;
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 1.05rem;
+  &::placeholder {
+    color: var(--text-mute);
+  }
+}
+.esc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-width: 36px;
+  padding-inline: 0.5rem;
+  border-radius: 8px;
+  color: var(--text-mute);
+  @include hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+}
+.escKbd {
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  font-size: 0.66rem;
+  text-transform: lowercase;
+}
+.escIcon {
+  display: none;
+}
+
+/* --- results -------------------------------------------------------------- */
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.4rem 0.45rem 0.6rem;
+}
+.group + .group {
+  margin-top: 0.35rem;
+}
+.groupLabel {
+  position: sticky;
+  top: -0.4rem;
+  z-index: 1;
+  padding: 0.65rem 0.75rem 0.4rem;
+  background: var(--bg-1);
+  @include label(0.64rem, 0.12em);
+  color: var(--text-mute);
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 52px;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  color: var(--text-dim);
+  scroll-margin: 2.5rem 0 0.5rem;
+}
+.optionOn {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: inset 2px 0 0 var(--cyan);
+  .optionIcon {
+    color: var(--cyan);
+    border-color: var(--cyan-dim);
+  }
+  .optionEnter {
+    opacity: 1;
+  }
+}
+:global(html[dir='rtl']) .optionOn {
+  box-shadow: inset -2px 0 0 var(--cyan);
+}
+.optionIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--text-mute);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.optionText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.optionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.optionHint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-stretch: 87.5%;
+  color: var(--text-mute);
+}
+.optionEnter {
+  flex-shrink: 0;
+  color: var(--text-mute);
+  opacity: 0;
+}
+.empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--text-mute);
+}
+
+/* --- footer hints --------------------------------------------------------- */
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.65rem 1.1rem;
+  border-top: 1px solid var(--line);
+  color: var(--text-mute);
+  font-size: 0.74rem;
+  kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding-inline: 0.3rem;
+    margin-inline-end: 0.15rem;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    background: var(--bg-2);
+    color: var(--text-dim);
+    font-size: 0.62rem;
+  }
+}
+.footShortcut {
+  margin-inline-start: auto;
+}
+
+/* --- phones: a full-screen sheet ------------------------------------------ */
+@include down($bp-md) {
+  .overlay {
+    padding: 0;
+    align-items: stretch;
+    background: var(--bg);
+  }
+  .panel {
+    width: 100%;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    &::after {
+      display: none;
+    }
+  }
+  .field {
+    padding-block: 0.4rem;
+  }
+  .escKbd {
+    display: none;
+  }
+  .escIcon {
+    display: block;
+  }
+  .esc {
+    width: 44px;
+    height: 44px;
+  }
+  .foot {
+    display: none;
+  }
+}

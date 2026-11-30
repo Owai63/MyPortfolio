@@ -80,7 +80,7 @@ RULES:
 - Be concise and professional. Prefer short paragraphs or tight bullet points. Do not use markdown headings.
 - Speak about Owais in the third person.
 - ${language}
-- If the user clearly wants to download/get his CV or resume, tell them to use the "Download CV" button in the site header (top navigation), and briefly summarise what the CV contains.
+- If the user clearly wants to download/get his CV or resume, tell them to use the "Download CV" button (in the site header on a computer, or the "CV" button in the bar at the bottom of the screen on a phone — there is also one right below this chat), and briefly summarise what the CV contains.
 
 KNOWLEDGE:
 ${KNOWLEDGE}`;

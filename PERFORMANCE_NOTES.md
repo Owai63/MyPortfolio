@@ -3,6 +3,33 @@
 > paths are unchanged and still apply; the specific mesh and shader counts are
 > historical. See README, "The workbench scene".
 
+## v7 (2026-11)
+
+- **Images.** The six project illustrations that were PNG (1.3–2.0 MB each,
+  9.7 MB together) are now served as WebP at full resolution (0.65 MB
+  together), converted with headless Chrome's encoder. The original PNGs are
+  still in `public/assets/generated/projects/` but nothing references them;
+  delete them to shrink the deploy.
+- **Fewer scene windows.** The footer is no longer a window onto the canvas,
+  so the render loop parks for the whole closing stretch of the page. Windows
+  are now: the hero, the six device windows, and the closing band.
+- **No canvas when it would only show a still.** With reduced motion, no
+  WebGL or the low tier, case studies mount no 3D at all and the home page's
+  device windows show each project's illustration (`useLiveScene`, the one
+  rule shared by the stage and the layout).
+- **Fonts.** Three families, two of them variable (Archivo `wdth`/`wght`,
+  Martian Mono `wdth`/`wght`) plus IBM Plex Sans Arabic; Google's
+  unicode-range subsets mean the Arabic files download only when Arabic text
+  renders.
+- **Touch devices** skip the full-screen grain layer (one fewer composited
+  full-viewport layer while scrolling).
+- **Chrome is code-split as before.** The main chunk carries React, the
+  router, the bilingual content + Arabic dictionary and the CV template;
+  three.js, R3F and the bench load only when the live scene mounts.
+- **Short pages on phones.** Project details, role bullets and skill groups
+  collapse on narrow screens; the home page is ~19 % shorter on a 390px phone
+  than v6 while carrying the new schematic, career chart and project index.
+
 # PERFORMANCE NOTES
 
 ## Bundle / loading

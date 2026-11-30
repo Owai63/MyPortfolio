@@ -1,0 +1,83 @@
+@use '../styles/tokens' as *;
+
+.dock {
+  position: fixed;
+  z-index: var(--z-dock);
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 0.75rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+  transform: translateY(130%);
+  transition: transform 0.45s $ease-out;
+}
+.shown {
+  transform: none;
+}
+/* Any full-screen overlay (menu, palette, assistant) owns the screen. */
+:global(html[data-overlay]) .dock {
+  transform: translateY(130%);
+}
+@include reduced-motion {
+  .dock {
+    transition: none;
+  }
+}
+
+.list {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: 100%;
+  max-width: 440px;
+  padding: 0.3rem;
+  border-radius: 18px;
+  border: 1px solid var(--line-strong);
+  background: rgba(11, 13, 16, 0.92);
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  box-shadow:
+    0 1px 0 rgba(237, 233, 224, 0.05) inset,
+    0 18px 40px -14px rgba(0, 0, 0, 0.85);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  width: 100%;
+  min-height: 54px;
+  padding: 0.35rem 0.15rem;
+  border-radius: 13px;
+  color: var(--text-dim);
+  transition: color 0.2s ease, background-color 0.2s ease;
+  span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: calc(0.01em * var(--track-k));
+  }
+  &:active {
+    background: var(--surface-2);
+  }
+}
+:global(html[dir='rtl']) .item span {
+  font-size: 0.72rem;
+}
+.active {
+  color: var(--text);
+  background: var(--surface-2);
+  svg {
+    color: var(--cyan);
+  }
+}
+.ask {
+  color: var(--cyan);
+}

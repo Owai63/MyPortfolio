@@ -1,61 +1,163 @@
 @use '../../styles/tokens' as *;
 
-.stack {
-  border-top: 1px solid var(--line);
-}
-.row {
+.grid {
   display: grid;
-  gap: 1.5rem 3rem;
-  padding-block: clamp(1.8rem, 4vw, 2.8rem);
-  border-bottom: 1px solid var(--line);
-  grid-template-columns: 1fr;
-  transition: background 0.4s ease;
-  @include up($bp-tablet) {
-    grid-template-columns: 0.9fr 1.1fr;
+  gap: 1px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--line); // the 1px gaps draw the grid lines
+  overflow: hidden;
+  @include up($bp-md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  &:hover {
-    // `to inline-end` keeps the sweep running with the reading direction.
-    background: linear-gradient(to right, rgba(63, 224, 208, 0.03), transparent);
+  @include up($bp-lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-:global(html[dir='rtl']) .row:hover {
-  background: linear-gradient(to left, rgba(63, 224, 208, 0.03), transparent);
-}
-.left {
+
+.card {
+  position: relative;
   display: flex;
-  gap: 1.4rem;
-  align-items: flex-start;
+  flex-direction: column;
+  padding: clamp(1.4rem, 2.4vw, 2rem);
+  background: var(--bg-1);
+  transition: background-color 0.3s ease;
+  @include hover {
+    background: var(--bg-2);
+    .num {
+      color: var(--cyan);
+    }
+  }
+}
+
+.title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.25;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
 }
 .num {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--cyan);
-  padding-top: 0.35rem;
+  font-stretch: 87.5%;
+  font-size: 0.72rem;
+  font-weight: 450;
+  color: var(--text-mute);
+  transition: color 0.2s ease;
 }
-.title {
-  font-size: var(--fs-h3);
-  line-height: 1.05;
-  margin-bottom: 0.6rem;
+.titleText {
+  flex: 1;
 }
 .line {
-  color: var(--text-dim);
-  max-width: 34ch;
+  margin-top: 0.65rem;
+  font-size: 0.92rem;
   line-height: 1.55;
+  color: var(--text-dim);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 .items {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem 0.7rem;
-  align-content: flex-start;
-  align-items: flex-start;
+  margin-top: 1.15rem;
+  border-top: 1px solid var(--line);
   li {
+    padding: 0.55rem 0;
+    border-bottom: 1px dashed var(--line-soft);
     font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--text-dim);
-    padding: 0.4rem 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    background: var(--surface);
+    font-stretch: 87.5%;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    color: var(--text);
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+:global(html[dir='rtl']) .items li:not([data-latin]) {
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+}
+
+.evidence {
+  margin-top: auto;
+  padding-top: 1.1rem;
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.55rem;
+  }
+}
+.evidenceLabel {
+  @include label(0.6rem, 0.14em);
+  color: var(--cyan);
+}
+.proof {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  svg {
+    color: var(--text-mute);
+    transition: color 0.2s ease;
+  }
+  @include hover {
+    color: var(--text);
+    border-color: var(--cyan-dim);
+    background: rgba(63, 224, 208, 0.06);
+    svg {
+      color: var(--cyan);
+    }
+  }
+}
+
+/* --- phones: an accordion ----------------------------------------------------- */
+@include down($bp-md) {
+  .card {
+    padding: 0;
+  }
+  .title {
+    display: block;
+  }
+  .toggle {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 60px;
+    padding: 1.1rem 1.1rem 0.4rem;
+    text-align: start;
+    font-weight: 600;
+  }
+  .chev {
+    align-self: center;
+    color: var(--text-mute);
+    transition: transform 0.3s $ease-out;
+  }
+  .open .chev {
+    transform: rotate(180deg);
+    color: var(--cyan);
+  }
+  .line {
+    margin-top: 0;
+    padding: 0 1.1rem 1.1rem calc(1.1rem + 0.72rem + 0.75rem + 0.6rem);
+    font-size: 0.88rem;
+  }
+  .body {
+    padding: 0 1.1rem 1.25rem;
+  }
+  .items {
+    margin-top: 0;
   }
 }

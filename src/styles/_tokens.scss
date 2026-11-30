@@ -1,26 +1,41 @@
 // ============================================================================
-// ENGINEERED REALITY — Design tokens
-// Near-black cinematic environment · restrained cyan & amber signals.
-// SCSS breakpoints + shared timing; the runtime palette lives as CSS custom
-// properties in global.scss so CSS Modules can read them via var().
+// FIELD DATASHEET — design tokens (v7)
+// ----------------------------------------------------------------------------
+// The site is laid out like an instrument and its datasheet: silkscreen-cream
+// ink on anodised black, phosphor-cyan for signal, amber for work in
+// progress, hairlines and corner brackets for structure. The runtime palette
+// lives as CSS custom properties in global.scss so CSS Modules read it with
+// var(); this file holds the compile-time pieces — breakpoints, easing, and
+// the mixins every module shares.
 // ============================================================================
 
-// Breakpoints
-$bp-mobile: 640px;
-$bp-tablet: 900px;
-$bp-desktop: 1200px;
-$bp-wide: 1600px;
+// Breakpoints.
+// $bp-md is ALSO the 3D scene's layout switch: useBenchScroll and BenchCanvas
+// both test `window.innerWidth < 900` to decide between the stacked and the
+// two-column chapter layout. Keep the two equal or the camera frames the
+// device in a column that no longer exists.
+$bp-sm: 640px;
+$bp-md: 900px;
+$bp-lg: 1200px;
+$bp-xl: 1600px;
+
+// Older names, kept so any module written against them still compiles.
+$bp-mobile: $bp-sm;
+$bp-tablet: $bp-md;
+$bp-desktop: $bp-lg;
+$bp-wide: $bp-xl;
 
 // Layout
-$max-content: 1320px;
-$gutter: clamp(1.25rem, 5vw, 5rem);
+$max-content: 1360px;
+$gutter: clamp(1.125rem, 4.4vw, 4.5rem);
 
 // Motion
 $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 $ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
-$dur-fast: 0.3s;
-$dur-med: 0.6s;
-$dur-slow: 1s;
+$ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);
+$dur-fast: 0.2s;
+$dur-med: 0.45s;
+$dur-slow: 0.9s;
 
 @mixin up($bp) {
   @media (min-width: $bp) {
@@ -28,12 +43,87 @@ $dur-slow: 1s;
   }
 }
 @mixin down($bp) {
-  @media (max-width: ($bp - 1px)) {
+  @media (max-width: ($bp - 0.02px)) {
     @content;
   }
 }
 @mixin reduced-motion {
   @media (prefers-reduced-motion: reduce) {
     @content;
+  }
+}
+/* Hover styles only where there is a real pointer — on touch, :hover sticks
+   after a tap and leaves controls looking pressed. */
+@mixin hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+/* A readout label: the small uppercase mono that names every value on the
+   page. Tracking is multiplied by --track-k, which RTL sets to 0 — letter
+   spacing breaks Arabic joining. */
+@mixin label($size: var(--fs-label), $track: 0.09em) {
+  font-family: var(--font-mono);
+  font-size: $size;
+  font-weight: 450;
+  font-stretch: 87.5%;
+  letter-spacing: calc(#{$track} * var(--track-k));
+  // uppercase in Latin; RTL sets --label-case to none so acronyms inside
+  // Arabic labels keep their own case ("IoT", not "IOT")
+  text-transform: var(--label-case, uppercase);
+  line-height: 1.45;
+}
+
+/* Display setting: Archivo opened up toward its expanded widths. */
+@mixin display($stretch: var(--display-stretch)) {
+  font-family: var(--font-display);
+  font-stretch: $stretch;
+  font-weight: 600;
+  letter-spacing: calc(-0.028em * var(--track-k));
+  line-height: 1.02;
+}
+
+/* Viewfinder corner brackets, drawn with eight gradients — no extra DOM, no
+   images, and nothing to repaint when the content changes. Apply to a
+   ::before/::after that covers the element. */
+@mixin brackets($len: 14px, $weight: 1px, $color: var(--line-strong)) {
+  background:
+    linear-gradient($color, $color) left top / $len $weight no-repeat,
+    linear-gradient($color, $color) left top / $weight $len no-repeat,
+    linear-gradient($color, $color) right top / $len $weight no-repeat,
+    linear-gradient($color, $color) right top / $weight $len no-repeat,
+    linear-gradient($color, $color) left bottom / $len $weight no-repeat,
+    linear-gradient($color, $color) left bottom / $weight $len no-repeat,
+    linear-gradient($color, $color) right bottom / $len $weight no-repeat,
+    linear-gradient($color, $color) right bottom / $weight $len no-repeat;
+}
+
+/* A ruler: a hairline with minor ticks every 24px and a major tick every
+   120px, like the scale along the edge of a scope graticule. */
+@mixin ruler($color: var(--line), $major: var(--line-strong)) {
+  background:
+    linear-gradient($color, $color) left top / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, $color 0 1px, transparent 1px 24px) left top / 100% 5px no-repeat,
+    repeating-linear-gradient(90deg, $major 0 1px, transparent 1px 120px) left top / 100% 9px no-repeat;
+}
+
+/* The near-opaque panel used wherever copy sits over the live scene. No
+   backdrop blur: that would re-filter the moving canvas every frame. */
+@mixin panel {
+  background: linear-gradient(180deg, rgba(11, 13, 16, 0.94), rgba(7, 9, 11, 0.95));
+  border: 1px solid var(--line);
+  box-shadow:
+    0 1px 0 rgba(237, 233, 224, 0.04) inset,
+    0 30px 60px -28px rgba(0, 0, 0, 0.8);
+}
+
+/* Focus ring for custom controls that draw their own shape. */
+@mixin focus-ring($offset: 3px) {
+  &:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: $offset;
   }
 }

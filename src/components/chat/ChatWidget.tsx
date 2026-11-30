@@ -1,6 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useUi, useLang } from '../../i18n/useContent';
 import { downloadCv } from '../../lib/cv/downloadCv';
+import {
+  CHAT_ENDPOINT,
+  claimScreen,
+  probeChat,
+  useChatState,
+  useOverlayEvent,
+} from '../../lib/overlays';
+import { useMediaQuery } from '../../lib/useMediaQuery';
+import { useFocusTrap } from '../../lib/useFocusTrap';
+import { getLenis } from '../../lib/useLenis';
+import { Icon } from '../ui/Icon';
 import styles from './ChatWidget.module.scss';
 
 interface Msg {
@@ -8,39 +19,80 @@ interface Msg {
   content: string;
 }
 
-const ENDPOINT =
-  (import.meta.env.VITE_CHAT_ENDPOINT as string | undefined) || '/api/chat';
-
+/**
+ * The portfolio assistant.
+ *
+ * It only appears once the server behind it has answered a health check — on
+ * a static mirror with no reachable backend there is simply no assistant,
+ * rather than one that can only apologise. On a desktop it is a small
+ * floating panel; on a phone it is a full-screen sheet opened from the dock.
+ */
 export function ChatWidget() {
   const ui = useUi();
   const { lang } = useLang();
+  const state = useChatState();
+  const narrow = useMediaQuery('(max-width: 899.98px)');
+
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+
+  const panelRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fabRef = useRef<HTMLButtonElement>(null);
 
-  const suggestions = [ui.chatSuggest1, ui.chatSuggest2, ui.chatSuggest3];
+  // Probe once the page has settled — never in the way of first paint.
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const start = () => void probeChat();
+    if (w.requestIdleCallback) w.requestIdleCallback(start, { timeout: 3000 });
+    else window.setTimeout(start, 1500);
+  }, []);
 
-  // Auto-scroll to newest.
+  useOverlayEvent('chat', useCallback(() => setOpen(true), []));
+
+  // Auto-scroll to the newest message.
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, busy]);
 
-  // Focus input when opened.
-  useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 120);
-  }, [open]);
-
-  // Esc to close.
+  // Esc closes; on a phone the sheet owns the screen.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+    let release = () => {};
+    if (narrow) {
+      claimScreen('chat', true);
+      const lenis = getLenis();
+      lenis?.stop();
+      const root = document.documentElement;
+      const prev = root.style.overflow;
+      root.style.overflow = 'hidden';
+      release = () => {
+        claimScreen('chat', false);
+        lenis?.start();
+        root.style.overflow = prev;
+      };
+    }
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      release();
+    };
+  }, [open, narrow]);
+
+  useFocusTrap(panelRef, open && narrow, inputRef);
+  useEffect(() => {
+    if (open && !narrow) window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 120);
+  }, [open, narrow]);
+
+  const close = () => {
+    setOpen(false);
+    if (!narrow) fabRef.current?.focus({ preventScroll: true });
+  };
 
   const send = async (text: string) => {
     const content = text.trim();
@@ -51,7 +103,7 @@ export function ChatWidget() {
     setMessages(next);
     setBusy(true);
     try {
-      const res = await fetch(ENDPOINT, {
+      const res = await fetch(CHAT_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: next, lang }),
@@ -79,75 +131,58 @@ export function ChatWidget() {
     }
   };
 
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    send(input);
-  };
+  if (state !== 'up') return null;
+
+  const suggestions = [ui.chatSuggest1, ui.chatSuggest2, ui.chatSuggest3];
 
   return (
     <>
-      <button
-        type="button"
-        className={`${styles.fab} ${open ? styles.fabOpen : ''}`}
-        aria-label={open ? ui.chatClose : ui.chatOpen}
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-      >
-        {open ? (
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path
-              d="M4 5h16v10H8l-4 4V5z"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              fill="none"
-              strokeLinejoin="round"
-            />
-            <circle cx="9" cy="10" r="1" fill="currentColor" />
-            <circle cx="12" cy="10" r="1" fill="currentColor" />
-            <circle cx="15" cy="10" r="1" fill="currentColor" />
-          </svg>
-        )}
-      </button>
+      {!narrow && (
+        <button
+          ref={fabRef}
+          type="button"
+          className={`${styles.fab} ${open ? styles.fabHidden : ''}`}
+          aria-label={ui.chatOpen}
+          aria-expanded={open}
+          aria-controls="assistant"
+          onClick={() => setOpen(true)}
+        >
+          <Icon name="spark" size={17} />
+          <span>{ui.chatFab}</span>
+        </button>
+      )}
 
       <section
+        id="assistant"
+        ref={panelRef}
         className={`${styles.panel} ${open ? styles.panelOpen : ''}`}
         role="dialog"
-        aria-label={ui.chatTitle}
-        aria-hidden={!open}
+        aria-modal={narrow ? 'true' : undefined}
+        aria-labelledby="assistant-title"
+        {...(open ? {} : { inert: '' })}
       >
         <header className={styles.head}>
-          <div>
-            <h2 className={styles.title}>{ui.chatTitle}</h2>
+          <span className={styles.avatar} aria-hidden="true">
+            <Icon name="spark" size={18} />
+          </span>
+          <div className={styles.headText}>
+            <h2 id="assistant-title" className={styles.title}>
+              {ui.chatTitle}
+            </h2>
             <p className={styles.subtitle}>{ui.chatSubtitle}</p>
           </div>
-          <button
-            type="button"
-            className={styles.close}
-            aria-label={ui.chatClose}
-            onClick={() => setOpen(false)}
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-            </svg>
+          <button type="button" className={styles.close} aria-label={ui.chatClose} onClick={close}>
+            <Icon name="close" size={18} />
           </button>
         </header>
 
-        <div className={styles.list} ref={listRef}>
+        <div className={styles.list} ref={listRef} aria-live="polite" data-lenis-prevent>
           <div className={`${styles.msg} ${styles.bot}`}>{ui.chatGreeting}</div>
 
           {messages.length === 0 && (
             <div className={styles.suggestions}>
               {suggestions.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={styles.chip}
-                  onClick={() => send(s)}
-                >
+                <button key={s} type="button" className={styles.chip} onClick={() => send(s)}>
                   {s}
                 </button>
               ))}
@@ -166,7 +201,7 @@ export function ChatWidget() {
           ))}
 
           {busy && (
-            <div className={`${styles.msg} ${styles.bot} ${styles.typing}`} aria-live="polite">
+            <div className={`${styles.msg} ${styles.bot} ${styles.typing}`}>
               <span />
               <span />
               <span />
@@ -176,22 +211,28 @@ export function ChatWidget() {
 
         <div className={styles.cvRow}>
           <button type="button" className={styles.cvChip} onClick={() => downloadCv(lang)}>
-            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-              <path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <Icon name="download" size={15} />
             {ui.chatDownloadCv}
           </button>
         </div>
 
-        <form className={styles.inputRow} onSubmit={onSubmit}>
+        <form
+          className={styles.inputRow}
+          onSubmit={(e) => {
+            e.preventDefault();
+            send(input);
+          }}
+        >
           <input
             ref={inputRef}
             type="text"
             className={styles.input}
             placeholder={ui.chatPlaceholder}
+            aria-label={ui.chatPlaceholder}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={busy}
+            enterKeyHint="send"
           />
           <button
             type="submit"
@@ -199,9 +240,7 @@ export function ChatWidget() {
             aria-label={ui.chatSend}
             disabled={busy || !input.trim()}
           >
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path d="M4 12l16-8-6 16-3-6-7-2z" fill="currentColor" />
-            </svg>
+            <Icon name="arrow" size={18} />
           </button>
         </form>
 

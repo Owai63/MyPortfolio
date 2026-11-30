@@ -56,8 +56,9 @@ const BOARD: PcbSpec = {
 };
 
 /* The label text is transcribed from the photograph of the real unit's back
-   face — nothing here is invented copy. */
-const LABEL = {
+   face — nothing here is invented copy. Exported for the records chapter,
+   whose scanner reads this same label. */
+export const LABEL = {
   id: 'vtm300',
   brand: 'MYMO2',
   product: 'VTM300',

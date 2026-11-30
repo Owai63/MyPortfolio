@@ -13,6 +13,33 @@ export const sceneState = {
    *  every rig jump straight to their scroll-correct pose instead of damping
    *  in from wherever they were frozen. */
   snap: false,
+  /** True once the scene has drawn its first frames (or has decided it never
+   *  will, and the static fallback is up). The loader holds for this, so the
+   *  curtain lifts on a room rather than on an empty canvas. */
+  ready: false,
+
+  /* ---------------------------------------------------------------------
+     OPENING MOVE
+     The camera starts the page stood back and high, and settles into the
+     hero shot as the loader lifts. `introGo` is the cue; the rig advances its
+     own clock from there, so nothing here has to be animated from outside.
+     ------------------------------------------------------------------- */
+  introGo: false,
+
+  /* ---------------------------------------------------------------------
+     DRAG TO LOOK AROUND
+     Written by pointer handlers on the page's scene windows, read by the
+     camera rig (bench) and the turntable (case study). Angles are targets:
+     the rig damps toward them, and releasing the drag sets them back to zero.
+     ------------------------------------------------------------------- */
+  /** radians the camera is swung round its subject, + is to the right. */
+  orbitYaw: 0,
+  /** radians the camera is raised over its subject. */
+  orbitPitch: 0,
+  /** true while a drag is in progress. */
+  dragging: false,
+  /** residual turntable velocity after a flick, rad/s. */
+  spinVel: 0,
 
   /* ---------------------------------------------------------------------
      WORKBENCH
@@ -92,6 +119,10 @@ export function resetSceneState(stage: 'bench' | 'inspect' | 'range') {
   sceneState.runner = 0;
   sceneState.runnerAt = 0;
   sceneState.progress = 0;
+  sceneState.orbitYaw = 0;
+  sceneState.orbitPitch = 0;
+  sceneState.dragging = false;
+  sceneState.spinVel = 0;
   sceneState.snap = true;
 }
 

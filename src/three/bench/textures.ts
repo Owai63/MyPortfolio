@@ -942,6 +942,193 @@ export function screenGlowTexture() {
  *  uneven sheen a matte panel gives back, which is exactly the tell that
  *  separates a screen from a lit rectangle.
  */
+/* ============================================================================
+   Phone UI — the BLE configurator on the device-management chapter
+   ----------------------------------------------------------------------------
+   Static, drawn once: a configurator app connected to one unit over GATT,
+   showing its services and a couple of writable parameters. Illustrative
+   interface, like every console on the bench — no captured values.
+   ==========================================================================*/
+export function configuratorTexture() {
+  return cached('ble-configurator', () => {
+    const W = 420;
+    const H = 860;
+    const { canvas, ctx } = surface(W, H);
+    const MONO = '"SF Mono", Menlo, Consolas, monospace';
+    const SANS = '"Helvetica Neue", Arial, sans-serif';
+
+    ctx.fillStyle = '#0a0f15';
+    ctx.fillRect(0, 0, W, H);
+
+    // status bar
+    ctx.fillStyle = 'rgba(230,237,243,0.7)';
+    ctx.font = `600 20px ${SANS}`;
+    ctx.textBaseline = 'middle';
+    ctx.fillText('09:41', 26, 30);
+    ctx.fillRect(W - 66, 24, 36, 13);
+
+    // title
+    ctx.fillStyle = '#e6edf3';
+    ctx.font = `700 34px ${SANS}`;
+    ctx.fillText('BLE Configurator', 26, 96);
+
+    // connected device card
+    ctx.fillStyle = '#111a24';
+    roundRect(ctx, 20, 132, W - 40, 112, 18);
+    ctx.fill();
+    ctx.fillStyle = '#3fe0d0';
+    ctx.beginPath();
+    ctx.arc(52, 172, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e6edf3';
+    ctx.font = `600 24px ${MONO}`;
+    ctx.fillText('NODE-08', 72, 172);
+    ctx.fillStyle = 'rgba(203,216,227,0.55)';
+    ctx.font = `500 18px ${MONO}`;
+    ctx.fillText('connected · GATT', 72, 206);
+    // signal bars
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = i < 3 ? '#3fe0d0' : 'rgba(203,216,227,0.2)';
+      ctx.fillRect(W - 92 + i * 14, 186 - i * 9, 9, 14 + i * 9);
+    }
+
+    // services
+    ctx.fillStyle = 'rgba(203,216,227,0.45)';
+    ctx.font = `600 17px ${MONO}`;
+    ctx.fillText('SERVICES', 26, 288);
+    const rows = ['Device information', 'Parameters', 'Firmware update'];
+    rows.forEach((r, i) => {
+      const y = 316 + i * 70;
+      ctx.fillStyle = '#0f1720';
+      roundRect(ctx, 20, y, W - 40, 58, 14);
+      ctx.fill();
+      ctx.fillStyle = '#e6edf3';
+      ctx.font = `500 22px ${SANS}`;
+      ctx.fillText(r, 40, y + 29);
+      if (i === 2) {
+        ctx.fillStyle = 'rgba(63,224,208,0.16)';
+        roundRect(ctx, W - 150, y + 14, 100, 30, 15);
+        ctx.fill();
+        ctx.fillStyle = '#3fe0d0';
+        ctx.font = `600 17px ${MONO}`;
+        ctx.fillText('v1.4.3', W - 132, y + 29);
+      } else {
+        ctx.strokeStyle = 'rgba(203,216,227,0.4)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(W - 56, y + 20);
+        ctx.lineTo(W - 46, y + 29);
+        ctx.lineTo(W - 56, y + 38);
+        ctx.stroke();
+      }
+    });
+
+    // parameters with sliders
+    ctx.fillStyle = 'rgba(203,216,227,0.45)';
+    ctx.font = `600 17px ${MONO}`;
+    ctx.fillText('PARAMETERS', 26, 548);
+    const params: [string, string, number][] = [
+      ['Report interval', '30 s', 0.35],
+      ['Target ID', '08', 0.6],
+      ['Speed', '0.8', 0.72],
+    ];
+    params.forEach(([name, value, frac], i) => {
+      const y = 584 + i * 74;
+      ctx.fillStyle = '#e6edf3';
+      ctx.font = `500 21px ${SANS}`;
+      ctx.fillText(name, 26, y);
+      ctx.fillStyle = 'rgba(203,216,227,0.6)';
+      ctx.font = `500 19px ${MONO}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(value, W - 26, y);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(255,255,255,0.1)';
+      ctx.fillRect(26, y + 24, W - 52, 6);
+      ctx.fillStyle = '#3fe0d0';
+      ctx.fillRect(26, y + 24, (W - 52) * frac, 6);
+      ctx.beginPath();
+      ctx.arc(26 + (W - 52) * frac, y + 27, 11, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // write button
+    ctx.fillStyle = '#3fe0d0';
+    roundRect(ctx, 20, H - 104, W - 40, 64, 32);
+    ctx.fill();
+    ctx.fillStyle = '#03130f';
+    ctx.font = `700 22px ${SANS}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('Write parameters', W / 2, H - 72);
+    ctx.textAlign = 'left';
+
+    return finish(canvas);
+  });
+}
+
+/* ============================================================================
+   CCTV clip frame — one frame of the rolling buffer on the detection chapter
+   ----------------------------------------------------------------------------
+   A small, dim, deliberately low-detail still: a floor in perspective and a
+   couple of neutral standing figures. It is a frame being QUEUED for the
+   model, not a depiction of anything happening.
+   ==========================================================================*/
+export function clipFrameTexture() {
+  return cached('clip-frame', () => {
+    // square, because the model's input is: each frame is resized to 112²
+    const W = 128;
+    const H = 128;
+    const { canvas, ctx } = surface(W, H);
+    ctx.fillStyle = '#0c161e';
+    ctx.fillRect(0, 0, W, H);
+    // floor in perspective
+    ctx.strokeStyle = 'rgba(150,190,220,0.26)';
+    ctx.lineWidth = 1.2;
+    const horizon = H * 0.38;
+    for (let i = -2; i <= 8; i++) {
+      ctx.beginPath();
+      ctx.moveTo((W * i) / 6, H);
+      ctx.lineTo(W * 0.5 + (i - 3) * W * 0.035, horizon);
+      ctx.stroke();
+    }
+    for (let i = 1; i < 5; i++) {
+      const y = horizon + Math.pow(i / 5, 2) * (H - horizon);
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+    // two neutral standing figures — shapes, not people
+    ctx.fillStyle = 'rgba(200,215,230,0.5)';
+    for (const [x, s] of [
+      [0.34, 1],
+      [0.68, 0.84],
+    ] as const) {
+      const cx = W * x;
+      const base = H * (0.66 + s * 0.2);
+      const h = H * 0.4 * s;
+      ctx.beginPath();
+      ctx.arc(cx, base - h, h * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(cx - h * 0.1, base - h * 0.84, h * 0.2, h * 0.84);
+    }
+    // the frame edge
+    ctx.strokeStyle = 'rgba(246,162,80,0.9)';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(2.5, 2.5, W - 5, H - 5);
+    return finish(canvas);
+  });
+}
+
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
 export function panelCoatTexture() {
   return cached('panel-coat', () => {
     const W = 512;
